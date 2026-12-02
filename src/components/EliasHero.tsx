@@ -26,6 +26,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { PointerEvent as ReactPointerEvent, SVGProps } from "react";
+import { createPortal } from "react-dom";
 import {
   animate,
   AnimatePresence,
@@ -790,7 +791,7 @@ const InkCursor = () => {
 const SWEEP_EASE = [0.76, 0, 0.24, 1] as const;
 
 // The light's radius at the start and end of its flood, drawn as a scale of the start circle so it runs on transforms
-const FLOOD = { fromRadius: 70, toRadius: 760 };
+const FLOOD = { fromRadius: 70, toRadius: 960 };
 
 type InkSplashProps = { onOpen: () => void };
 
@@ -872,11 +873,12 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
     };
   }, [done, open]);
 
-  if (done) return null;
+  if (done || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <m.div
       aria-hidden
+      data-slot="elias"
       className="ea-splash bg-ea-ink fixed top-0 left-0 z-50 flex h-svh w-full flex-col"
       style={{ maskImage, WebkitMaskImage: maskImage }}
       onPointerDown={open}
@@ -898,19 +900,19 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
       </div>
 
       {/* Centred in the whole screen, not under the label row, so the name sits at the true middle */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        {/* The view box hugs the letters (S top to O bottom) with equal margins above and below */}
+      <div className="ea-splash-center pointer-events-none absolute inset-0 flex items-center justify-center">
+        {/* The view box hugs the letters with equal margins above and below and full horizontal room for the name */}
         <svg
-          viewBox="0 23 1000 414"
+          viewBox="-240 23 1480 414"
           className="ea-splash-name font-ea-display font-black"
         >
           <defs>
             <clipPath id={wipeId}>
               {/* The pen: a wipe that crosses the name left to right, leaving the outlines behind it */}
               <m.rect
-                x={0}
+                x={-260}
                 y={0}
-                width={1000}
+                width={1520}
                 height={440}
                 style={{ originX: 0 }}
                 initial={{ scaleX: 0 }}
@@ -928,7 +930,7 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
                 cx={0}
                 cy={230}
                 r={FLOOD.fromRadius}
-                initial={{ x: -260, scale: 1 }}
+                initial={{ x: -320, scale: 1 }}
                 animate={
                   tracing
                     ? { x: 500, scale: FLOOD.toRadius / FLOOD.fromRadius }
@@ -991,7 +993,8 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
           </g>
         </svg>
       </div>
-    </m.div>
+    </m.div>,
+    document.body,
   );
 };
 
@@ -2179,12 +2182,124 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 }
 
+/* Scoped layout and typography utilities used by EliasHero when the host does not run Tailwind CSS */
+.ea-hero .pointer-events-none {
+  pointer-events: none;
+}
+.ea-hero .relative {
+  position: relative;
+}
+.ea-hero .absolute {
+  position: absolute;
+}
+.ea-hero .inset-0 {
+  inset: 0;
+}
+.ea-hero .top-0 {
+  top: 0;
+}
+.ea-hero .left-0 {
+  left: 0;
+}
+.ea-hero .z-\[60\] {
+  z-index: 60;
+}
+.ea-hero .block {
+  display: block;
+}
+.ea-hero .inline-block {
+  display: inline-block;
+}
+.ea-hero .flex {
+  display: flex;
+}
+.ea-hero .inline-flex {
+  display: inline-flex;
+}
+.ea-hero .grid {
+  display: grid;
+}
+.ea-hero .place-items-center {
+  place-items: center;
+}
+.ea-hero .items-center {
+  align-items: center;
+}
+.ea-hero .justify-center {
+  justify-content: center;
+}
+.ea-hero .shrink-0 {
+  flex-shrink: 0;
+}
+.ea-hero .overflow-hidden {
+  overflow: hidden;
+}
+.ea-hero .overflow-y-clip {
+  overflow-y: clip;
+}
+.ea-hero .whitespace-nowrap {
+  white-space: nowrap;
+}
+.ea-hero .rounded-full {
+  border-radius: 9999px;
+}
+.ea-hero .w-full {
+  width: 100%;
+}
+.ea-hero .min-h-10 {
+  min-height: 2.5rem;
+}
+.ea-hero .font-light {
+  font-weight: 300;
+}
+.ea-hero .font-medium {
+  font-weight: 500;
+}
+.ea-hero .font-black {
+  font-weight: 900;
+}
+.ea-hero .uppercase {
+  text-transform: uppercase;
+}
+.ea-hero .leading-none {
+  line-height: 1;
+}
+.ea-hero .origin-bottom {
+  transform-origin: bottom;
+}
+.ea-hero .origin-left {
+  transform-origin: left;
+}
+.ea-hero .border-0 {
+  border-width: 0;
+}
+.ea-hero .border-\[1\.5px\] {
+  border-width: 1.5px;
+  border-style: solid;
+}
+.ea-hero .ring-2 {
+  box-shadow: 0 0 0 2px var(--tw-ring-color, currentColor);
+}
+.ea-hero .gap-2 {
+  gap: 0.5rem;
+}
+.ea-hero .gap-2\.5 {
+  gap: 0.625rem;
+}
+.ea-hero .gap-3 {
+  gap: 0.75rem;
+}
+.ea-hero .mr-auto {
+  margin-right: auto;
+}
+
 /**
  * The navbar and the composition share one centred container with a 16, 24 then 40px gutter; the hero is the
  * size container they measure it from. On the wide composition the container fills the screen's width up to
  * 1440px (--ea-w) and the design scales with it; past that nothing grows and the extra space goes to the sides.
  */
 .ea-hero {
+  position: relative;
   --ea-gutter: 16px;
   --ea-nav-h: 84px;
   --ea-w: min(100cqw - 2 * var(--ea-gutter), 1440px);
@@ -3319,12 +3434,64 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 }
 
+/* Full-screen opening splash overlay and centred title */
+.ea-splash {
+  --ea-gutter: 16px;
+  --ea-w: min(100vw - 2 * var(--ea-gutter), 1440px);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100svh;
+}
+
+@media (min-width: 640px) {
+  .ea-splash {
+    --ea-gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ea-splash {
+    --ea-gutter: 40px;
+  }
+}
+
+.ea-splash > .ea-wrap {
+  display: flex;
+  height: 4.75rem;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.ea-splash > .ea-wrap > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ea-splash-center {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* The splash's name fills most of the width but never grows past its 1440 size, and keeps clear of the edges */
 .ea-splash-name {
   width: min(88vw, 130svh);
   max-height: 70%;
   height: auto;
   overflow: visible;
+  font-weight: 900;
 }
 
 /* With reduced motion the splash never shows, even for the moment before the script decides to skip it */

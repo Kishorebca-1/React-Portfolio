@@ -24,6 +24,7 @@ import TumbleDeckShowcase from "./components/TumbleDeckShowcase.tsx";
 import GlassFolder from "./components/GlassFolder.tsx";
 import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
 import AchievementShowcase from "./components/AchievementShowcase.jsx";
+import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
 
 const profile = {
   name: "Kishore Barman",
@@ -37,10 +38,16 @@ const projects = [
     n: "01",
     name: "Study Aura9999",
     type: "Learning platform",
+    badge: "Web App",
+    icon: "📖",
+    stars: "★★★★★",
+    cardTone: "yellow",
+    tint: "#FFD54F",
     description:
-      "An interactive learning space for students to explore notes, practice questions and build consistent study habits.",
+      "An interactive online learning platform where students can access notes, practice questions and improve their learning experience with a modern interface.",
     tags: ["HTML5", "CSS3", "JavaScript", "Supabase"],
     url: "https://studyaura9999.lovable.app/",
+    github: "https://github.com/Kishorebca-1",
     mark: "SA",
     accent: "lime",
     art: "study",
@@ -49,10 +56,16 @@ const projects = [
     n: "02",
     name: "AI Chat History Manager",
     type: "Data structures · C",
+    badge: "Core C",
+    icon: "💬",
+    stars: "★★★★☆",
+    cardTone: "blue",
+    tint: "#42A5F5",
     description:
-      "A chat management application that stores, organizes and retrieves conversations with linked list data structures.",
-    tags: ["C", "Linked lists", "Data structures"],
+      "A smart chat management application that stores, organizes and retrieves conversations efficiently using linked lists and data structures.",
+    tags: ["C Programming", "Data Structures", "Linked List"],
     url: "https://github.com/Kishorebca-1/Ai_Chat_History_Manager",
+    github: "https://github.com/Kishorebca-1/Ai_Chat_History_Manager",
     mark: "CH",
     accent: "blue",
     art: "chat",
@@ -61,10 +74,16 @@ const projects = [
     n: "03",
     name: "MedBand X1",
     type: "Healthcare · IoT",
+    badge: "IoT / AI",
+    icon: "⌚",
+    stars: "★★★★★",
+    cardTone: "red",
+    tint: "#EF5350",
     description:
-      "A wearable healthcare concept pairing vital-sign monitoring with emergency response and AI-assisted alerts.",
-    tags: ["IoT", "SpO₂", "AI alerts"],
+      "A wearable emergency healthcare monitoring system capable of tracking vital signs and providing AI-powered health alerts.",
+    tags: ["RF Monitor", "SpO₂", "AI Alerts", "Dashboard"],
     url: "https://github.com/Kishorebca-1/Medband_X1",
+    github: "https://github.com/Kishorebca-1/Medband_X1",
     mark: "M1",
     accent: "amber",
     art: "med",
@@ -73,10 +92,16 @@ const projects = [
     n: "04",
     name: "Personal Portfolio",
     type: "Web development",
+    badge: "Web Dev",
+    icon: "💻",
+    stars: "★★★★★",
+    cardTone: "orange",
+    tint: "#FB8C00",
     description:
-      "A responsive developer portfolio that brings together projects, technical skills and a clear path to get in touch.",
+      "A modern responsive portfolio website built using HTML, CSS and JavaScript featuring smooth animations, project showcase and contact section.",
     tags: ["HTML5", "CSS3", "JavaScript"],
     url: "https://kishoreforge.netlify.app/",
+    github: "https://github.com/Kishorebca-1/Personal_Portfolio",
     mark: "KB",
     accent: "pink",
     art: "web",
@@ -85,9 +110,15 @@ const projects = [
     n: "05",
     name: "Inventory Management DB",
     type: "Database design",
+    badge: "Database",
+    icon: "🗄️",
+    stars: "★★★★★",
+    cardTone: "cyan",
+    tint: "#26C6DA",
     description:
-      "A MySQL database for products, suppliers, orders and stock, supported by stored procedures and triggers.",
-    tags: ["MySQL", "SQL", "DBMS"],
+      "A MySQL database project for managing products, suppliers, orders and stock with stored procedures, triggers and SQL queries.",
+    tags: ["MySQL", "SQL", "Stored Procedures", "Triggers"],
+    github: "https://github.com/Kishorebca-1",
     mark: "DB",
     accent: "blue",
     art: "data",
@@ -96,9 +127,15 @@ const projects = [
     n: "06",
     name: "Weather Info Page",
     type: "Frontend experiment",
+    badge: "Web Dev",
+    icon: "🌤️",
+    stars: "★★★☆☆",
+    cardTone: "sky",
+    tint: "#29B6F6",
     description:
-      "A responsive weather information page with a clean interface and small animated weather details.",
-    tags: ["HTML5", "CSS3", "Animation"],
+      "A responsive weather information webpage with animated weather effects, modern layouts and clean user interface.",
+    tags: ["HTML5", "CSS3", "CSS Animation"],
+    github: "https://github.com/Kishorebca-1",
     mark: "WX",
     accent: "lime",
     art: "weather",
@@ -352,47 +389,98 @@ function ArrowLink({ to, children, ...props }) {
 }
 
 function ProjectCard({ project, compact = false }) {
+  const liveHref = project.url || project.github || profile.github;
+  const repoHref = project.github || project.url || profile.github;
+
   return (
     <article
-      className={`project-card ${project.accent} ${compact ? "project-compact" : ""}`}
+      className={`pp-project-card pp-${project.cardTone} ${compact ? "pp-project-compact" : ""}`}
     >
-      <a
-        href={project.url || profile.github}
-        target="_blank"
-        rel="noreferrer"
-        className={`project-art art-${project.art}`}
-        aria-label={`Explore ${project.name}`}
-      >
-        <span className="art-grid" />
-        <span className="art-orb" />
-        <span className="art-index mono">PROJECT / {project.n}</span>
-        <span className="art-mark">{project.mark}</span>
-        <span className="art-arrow">
-          <ArrowUpRight size={21} />
-        </span>
-      </a>
-      <div className="project-copy">
-        <div className="project-meta mono">
-          <span>{project.type}</span>
-          <span>0{project.n}</span>
+      <div className="pp-project-top">
+        <div className="pp-project-icon" aria-hidden="true">
+          {project.icon}
         </div>
-        <h3>
+        <div className="pp-project-badge">
+          <span>{project.badge}</span>
+          <div className="pp-stars" aria-label={`Rating ${project.stars}`}>
+            {project.stars}
+          </div>
+        </div>
+      </div>
+      <h3>{project.name}</h3>
+      <p>{project.description}</p>
+      <div className="pp-tech-stack">
+        {project.tags.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+      <div className="pp-project-footer">
+        <a
+          href={liveHref}
+          target="_blank"
+          rel="noreferrer"
+          className="pp-learn-more"
+        >
+          Click to learn more →
+        </a>
+        <div className="pp-project-links">
           <a
-            href={project.url || profile.github}
+            href={repoHref}
             target="_blank"
             rel="noreferrer"
+            aria-label={`${project.name} GitHub repository`}
           >
-            {project.name}
+            <Github size={16} />
           </a>
-        </h3>
-        <p>{project.description}</p>
-        <div className="tag-list">
-          {project.tags.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
+          <a
+            href={liveHref}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${project.name}`}
+          >
+            <ArrowUpRight size={16} />
+          </a>
         </div>
       </div>
     </article>
+  );
+}
+
+function ProjectLinksSheet({ project, fullscreen = false }) {
+  const liveHref = project.url || project.github || profile.github;
+  const repoHref = project.github || project.url || profile.github;
+
+  return (
+    <div
+      className={`pp-links-sheet ${fullscreen ? "pp-links-sheet-fullscreen" : ""}`}
+    >
+      <div className="pp-links-sheet-head">
+        <span className="pp-links-kicker">PROJECT {project.n}</span>
+        <strong>{project.name}</strong>
+        <p>{project.type}</p>
+      </div>
+      <div className="pp-links-actions">
+        <a
+          href={repoHref}
+          target="_blank"
+          rel="noreferrer"
+          className="pp-link-pill"
+        >
+          <Github size={fullscreen ? 18 : 14} />
+          <span>Source Code</span>
+          <ArrowUpRight size={fullscreen ? 17 : 13} />
+        </a>
+        <a
+          href={liveHref}
+          target="_blank"
+          rel="noreferrer"
+          className="pp-link-pill pp-link-pill-primary"
+        >
+          <span>{project.url ? "Live Preview" : "View Repo"}</span>
+          <ArrowUpRight size={fullscreen ? 17 : 13} />
+        </a>
+      </div>
+    </div>
   );
 }
 function showcaseCard(project) {
@@ -570,14 +658,52 @@ function Work() {
         />
       </section>
       <div className="work-filter-row">
-        <span className="mono">06 PROJECTS · UPDATED AS I BUILD</span>
+        <span className="mono">06 PROJECTS · CLICK ANY FOLDER TO INSPECT</span>
         <span className="work-filter">
-          <i /> SELECTED PROJECTS
+          <i /> PROJECT ARCHIVE
         </span>
       </div>
-      <div className="project-grid work-grid">
+      <div className="project-folder-list">
         {projects.map((p) => (
-          <ProjectCard key={p.n} project={p} />
+          <div className="project-folder-item" key={p.n}>
+            <FrostedFolderLookbook
+              title={p.name}
+              subtitle={`${p.badge} · ${p.stars}`}
+              line={`PROJECT ${p.n} / 06`}
+              footer="Click to open"
+              wordmark={p.mark}
+              tint={p.tint}
+              background="#0b111d"
+              height="min(68svh, 540px)"
+              openLabel={`Open ${p.name}`}
+              closeLabel={`Close ${p.name}`}
+              sheets={[
+                {
+                  code: `Card ${p.n}`,
+                  title: p.name,
+                  detail: p.badge,
+                  render: () => <ProjectCard project={p} compact />,
+                  renderFullscreen: () => <ProjectCard project={p} />,
+                },
+                {
+                  code: "Links",
+                  title: "Project Links",
+                  detail: "GitHub & Live",
+                  render: () => <ProjectLinksSheet project={p} />,
+                  renderFullscreen: () => (
+                    <ProjectLinksSheet project={p} fullscreen />
+                  ),
+                },
+                {
+                  code: "Photo",
+                  title: "Preview",
+                  detail: p.type,
+                  image: showcaseCard(p),
+                  alt: `Project preview for ${p.name}`,
+                },
+              ]}
+            />
+          </div>
         ))}
       </div>
       <div className="github-callout">
@@ -727,18 +853,74 @@ function ContactBanner() {
 }
 
 function Contact() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [sending, setSending] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
     subject: "",
     message: "",
   });
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-  const submit = (e) => {
+  const update = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    if (errorMsg) setErrorMsg("");
+    if (status) setStatus(null);
+  };
+  const submit = async (e) => {
     e.preventDefault();
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(form.subject || `Portfolio enquiry from ${form.name}`)}&body=${encodeURIComponent(`Hi Kishore,\n\n${form.message}\n\nFrom ${form.name} (${form.email})`)}`;
-    setSent(true);
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const subject = form.subject.trim();
+    const message = form.message.trim();
+
+    if (!name) {
+      setErrorMsg("Please enter your name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (!subject) {
+      setErrorMsg("Please enter a subject.");
+      return;
+    }
+    if (message.length < 20) {
+      setErrorMsg("Message should be at least 20 characters.");
+      return;
+    }
+
+    setSending(true);
+    setErrorMsg("");
+    setStatus(null);
+
+    try {
+      const response = await fetch(
+        "https://api.emailjs.com/api/v1.0/email/send",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: "service_wkka0hd",
+            template_id: "template_atk5sep",
+            user_id: "HZSa1DLJrshermGDI",
+            template_params: { name, email, subject, message },
+          }),
+        },
+      );
+      if (!response.ok) {
+        throw new Error(`EmailJS responded with ${response.status}`);
+      }
+      setStatus("sent");
+      setForm({ name: "", email: "", subject: "", message: "" });
+    } catch (err) {
+      console.error("EmailJS Error:", err);
+      setStatus("error");
+      setErrorMsg("Failed to send message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
   return (
     <div className="page-width inner-page contact-page">
@@ -757,12 +939,17 @@ function Contact() {
             </span>
             <div>
               <h2>Send a message</h2>
-              <p>It goes straight to my email app.</p>
+              <p>It goes straight to my inbox via EmailJS.</p>
             </div>
           </div>
-          {sent && (
+          {status === "sent" && (
             <p className="form-success">
-              <Check size={16} /> Your email app should open with your message.
+              <Check size={16} /> Message sent successfully!
+            </p>
+          )}
+          {errorMsg && (
+            <p className="form-error" role="alert">
+              {errorMsg}
             </p>
           )}
           <form className="contact-form" onSubmit={submit}>
@@ -808,11 +995,11 @@ function Contact() {
                 required
               />
             </label>
-            <Button type="submit">
-              Write to Kishore <Send size={15} />
+            <Button type="submit" disabled={sending}>
+              {sending ? "Sending..." : "Send Message"} <Send size={15} />
             </Button>
             <span className="form-note mono">
-              THIS OPENS A NEW EMAIL DRAFT IN YOUR MAIL APP.
+              DIRECT MESSAGE POWERED BY EMAILJS.
             </span>
           </form>
         </div>

@@ -557,6 +557,318 @@ button {
   color: #c1c8c3;
   font: 9px var(--mono);
 }
+
+/* Personal_Portfolio-style project cards & FrostedFolderLookbook archive */
+.pp-project-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  transition:
+    transform 0.32s ease,
+    box-shadow 0.32s ease;
+}
+.pp-project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+}
+.pp-project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: -100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  transition: 0.75s;
+  pointer-events: none;
+}
+.pp-project-card:hover::before {
+  left: 100%;
+}
+.pp-yellow {
+  border-top: 5px solid #ffd54f;
+}
+.pp-blue {
+  border-top: 5px solid #42a5f5;
+}
+.pp-red {
+  border-top: 5px solid #ef5350;
+}
+.pp-orange {
+  border-top: 5px solid #fb8c00;
+}
+.pp-cyan {
+  border-top: 5px solid #26c6da;
+}
+.pp-sky {
+  border-top: 5px solid #29b6f6;
+}
+.pp-project-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px 24px 12px;
+}
+.pp-project-icon {
+  font-size: 34px;
+  line-height: 1;
+}
+.pp-project-badge {
+  text-align: right;
+}
+.pp-project-badge span {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 5px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+}
+.pp-stars {
+  color: #ffbf00;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.pp-project-card h3 {
+  padding: 0 24px;
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.pp-project-card p {
+  padding: 0 24px 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.pp-tech-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 24px 20px;
+}
+.pp-tech-stack span {
+  padding: 6px 12px;
+  background: #1d2233;
+  border: 1px solid #34394e;
+  border-radius: 10px;
+  color: #d7d9e2;
+  font-size: 12px;
+}
+.pp-project-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+.pp-project-footer span,
+.pp-learn-more {
+  color: var(--muted);
+  font-size: 13px;
+  transition: color 0.2s ease;
+}
+.pp-learn-more:hover {
+  color: var(--lime);
+}
+.pp-project-links {
+  display: flex;
+  gap: 10px;
+}
+.pp-project-links a {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #232637;
+  color: #fff;
+  transition: 0.25s ease;
+}
+.pp-project-links a:hover {
+  background: var(--lime);
+  color: #070b16;
+  transform: translateY(-3px);
+}
+
+/* Compact ProjectCard inside FrostedFolderLookbook sheets */
+.pp-project-compact {
+  height: 100%;
+  border-radius: 10px;
+  border-top-width: 3px;
+}
+.pp-project-compact:hover {
+  transform: none;
+  box-shadow: none;
+}
+.pp-project-compact .pp-project-top {
+  padding: 10px 11px 6px;
+}
+.pp-project-compact .pp-project-icon {
+  font-size: 18px;
+}
+.pp-project-compact .pp-project-badge span {
+  padding: 2px 7px;
+  font-size: 8.5px;
+  margin-bottom: 2px;
+}
+.pp-project-compact .pp-stars {
+  font-size: 8.5px;
+  letter-spacing: 1px;
+}
+.pp-project-compact h3 {
+  padding: 0 11px;
+  margin: 0 0 5px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.pp-project-compact p {
+  padding: 0 11px 8px;
+  font-size: 9.5px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pp-project-compact .pp-tech-stack {
+  gap: 4px;
+  padding: 0 11px 8px;
+}
+.pp-project-compact .pp-tech-stack span {
+  padding: 2px 6px;
+  font-size: 8.5px;
+  border-radius: 5px;
+}
+.pp-project-compact .pp-project-footer {
+  padding: 7px 11px;
+}
+.pp-project-compact .pp-project-footer span,
+.pp-project-compact .pp-learn-more {
+  font-size: 9px;
+}
+.pp-project-compact .pp-project-links {
+  gap: 6px;
+}
+.pp-project-compact .pp-project-links a {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+/* Project Links sheet inside FrostedFolderLookbook */
+.pp-links-sheet {
+  height: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #0d1424;
+  border: 1px solid #242f47;
+  border-radius: 10px;
+  color: #f0f2eb;
+}
+.pp-links-kicker {
+  display: block;
+  color: var(--lime);
+  font: 500 8.5px/1.4 var(--mono);
+  letter-spacing: 0.14em;
+  margin-bottom: 4px;
+}
+.pp-links-sheet-head strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.pp-links-sheet-head p {
+  margin: 0;
+  font-size: 10px;
+  color: #9aa1b5;
+}
+.pp-links-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pp-link-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #2d3852;
+  background: #171f33;
+  color: #f0f2eb;
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+.pp-link-pill:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.pp-link-pill-primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #070b16;
+}
+.pp-link-pill-primary:hover {
+  color: #070b16;
+  filter: brightness(1.06);
+}
+.pp-links-sheet-fullscreen {
+  padding: 34px;
+  border-radius: 22px;
+  gap: 28px;
+}
+.pp-links-sheet-fullscreen .pp-links-kicker {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.pp-links-sheet-fullscreen .pp-links-sheet-head strong {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+.pp-links-sheet-fullscreen .pp-links-sheet-head p {
+  font-size: 15px;
+}
+.pp-links-sheet-fullscreen .pp-links-actions {
+  gap: 12px;
+}
+.pp-links-sheet-fullscreen .pp-link-pill {
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.project-folder-list {
+  display: grid;
+  gap: 28px;
+  margin-bottom: 64px;
+}
+.project-folder-item {
+  border: 1px solid #242c35;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b111d;
+}
+.work-cards-header {
+  margin-top: 12px;
+}
 .github-callout {
   margin-top: 60px;
   padding: 25px 28px;

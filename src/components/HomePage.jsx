@@ -1,6 +1,72 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import EliasHero from "./EliasHero.tsx";
 import TumbleDeckShowcase from "./TumbleDeckShowcase.tsx";
 import "../home.css";
+
+const TYPED_ROLES = [
+  "Full Stack Developer.",
+  "BCA Student.",
+  "React & Java Builder.",
+  "Problem Solver.",
+];
+
+function TypingRoles() {
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [charCount, setCharCount] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (reduced) return;
+    const current = TYPED_ROLES[roleIndex];
+
+    let delay = deleting ? 38 : 72;
+    if (!deleting && charCount === current.length) {
+      delay = 1650;
+    } else if (deleting && charCount === 0) {
+      delay = 320;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!deleting && charCount < current.length) {
+        setCharCount((c) => c + 1);
+      } else if (!deleting) {
+        setDeleting(true);
+      } else if (charCount > 0) {
+        setCharCount((c) => c - 1);
+      } else {
+        setDeleting(false);
+        setRoleIndex((i) => (i + 1) % TYPED_ROLES.length);
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [charCount, deleting, roleIndex, reduced]);
+
+  const displayed = reduced
+    ? TYPED_ROLES[0]
+    : TYPED_ROLES[roleIndex].slice(0, charCount);
+
+  return (
+    <p className="home-typing-line" aria-live="polite">
+      <span className="home-typing-prefix">I&apos;m a</span>{" "}
+      <span className="home-typing-text">{displayed}</span>
+      {!reduced && <span className="home-typing-caret" aria-hidden="true" />}
+    </p>
+  );
+}
 
 const books = [
   {
@@ -151,15 +217,16 @@ export default function HomePage({ profile, projects = [] }) {
             <br />
             <span>for the web.</span>
           </h2>
+          <TypingRoles />
           <p className="home-profile-description">
             A passionate BCA student from West Bengal with a love for building
             digital experiences. Focused on Full Stack Development using Java,
             React and MySQL.
           </p>
           <div className="home-profile-actions">
-            <a className="home-profile-primary" href="/work">
+            <Link className="home-profile-primary" to="/work">
               ↗ <span>View Projects</span>
-            </a>
+            </Link>
             <a
               className="home-profile-secondary"
               href="/Kishore-Barman-Resume.pdf"

@@ -29,10 +29,49 @@ main.home-author-hero .ea-hero .ea-portrait {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  padding-inline: clamp(24px, 4.8vw, 92px);
   color: #f3f5f2;
 }
 .home-profile-copy {
-  width: min(100%, 780px);
+  width: min(100%, 1180px);
+  margin-inline: auto;
+}
+.home-typing-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  min-height: 1.6em;
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #dfe6e9;
+}
+.home-typing-prefix {
+  color: #9aa1b5;
+}
+.home-typing-text {
+  color: #58d64d;
+  font-weight: 600;
+}
+.home-typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  background: #58d64d;
+  animation: home-caret-blink 0.9s steps(2, jump-none) infinite;
+}
+@keyframes home-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-typing-caret {
+    animation: none;
+  }
 }
 .home-profile-kicker {
   display: flex;
@@ -204,7 +243,6 @@ main.home-author-hero .ea-hero .ea-portrait {
 
 .home-page {
   position: relative;
-  isolation: isolate;
   min-height: 100svh;
   background-color: #070b16;
   background-image: linear-gradient(
@@ -274,7 +312,10 @@ main.home-author-hero .ea-hero .ea-letter-sheet .ea-letter-stamp.is-ready {
 }
 .home-project-showcase .td-root {
   position: absolute;
-  inset: 0;
+  top: clamp(128px, 19vh, 178px);
+  right: 0;
+  bottom: clamp(46px, 6vh, 66px);
+  left: 0;
   border: 0 !important;
   border-radius: 0;
   background: transparent !important;
@@ -338,6 +379,10 @@ main.home-author-hero .ea-hero .ea-letter-sheet .ea-letter-stamp.is-ready {
   .home-project-showcase {
     min-height: 88svh;
   }
+  .home-project-showcase .td-root {
+    top: 108px;
+    bottom: 42px;
+  }
   .home-project-showcase-heading {
     top: 24px;
     left: 20px;
@@ -366,6 +411,16 @@ main.home-author-hero .ea-hero {
 main.home-author-hero .ea-letter-mask-first {
   clip-path: none !important;
   overflow: visible !important;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 5/4) {
+  main.home-author-hero .ea-name-first {
+    font-size: 19.5cqw;
+    margin-left: -0.02em;
+  }
+  main.home-author-hero .ea-name-last {
+    font-size: 18.8cqw;
+    margin-right: -0.02em;
+  }
 }
 @media (max-width: 1000px) {
   main.home-author-hero {

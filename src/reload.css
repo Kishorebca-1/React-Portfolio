@@ -1,0 +1,7 @@
+/* Archived page reload transition. Intentionally not imported into the app. */
+main:not(.kishore-editorial-hero) { animation: pageIn .45s ease both; }
+
+@keyframes pageIn {
+  from { opacity: .4; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}

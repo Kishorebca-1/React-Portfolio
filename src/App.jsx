@@ -1,81 +1,897 @@
-import { useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, AtSign, Award, BriefcaseBusiness, Check, Code2, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, Send, Sparkles, X } from 'lucide-react'
-import { Button } from './components/ui/button.jsx'
-import HomePage from './components/HomePage.jsx'
-import TumbleDeckShowcase from './components/TumbleDeckShowcase.tsx'
-import GlassFolder from './components/GlassFolder.tsx'
-import PendulumWipeHero from './components/PendulumWipeHero.tsx'
-import AchievementShowcase from './components/AchievementShowcase.jsx'
+import { useState } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  AtSign,
+  Award,
+  BriefcaseBusiness,
+  Check,
+  Code2,
+  Github,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  MapPin,
+  Menu,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { Button } from "./components/ui/button.jsx";
+import HomePage from "./components/HomePage.jsx";
+import TumbleDeckShowcase from "./components/TumbleDeckShowcase.tsx";
+import GlassFolder from "./components/GlassFolder.tsx";
+import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
+import AchievementShowcase from "./components/AchievementShowcase.jsx";
 
-const profile = { name: 'Kishore Barman', email: 'kishore.barman.dev@gmail.com', github: 'https://github.com/Kishorebca-1', linkedin: 'https://www.linkedin.com/in/kishore-barman-05796a370', location: 'West Bengal, India' }
+const profile = {
+  name: "Kishore Barman",
+  email: "kishore.barman.dev@gmail.com",
+  github: "https://github.com/Kishorebca-1",
+  linkedin: "https://www.linkedin.com/in/kishore-barman-05796a370",
+  location: "West Bengal, India",
+};
 const projects = [
-  { n: '01', name: 'Study Aura9999', type: 'Learning platform', description: 'An interactive learning space for students to explore notes, practice questions and build consistent study habits.', tags: ['HTML5', 'CSS3', 'JavaScript', 'Supabase'], url: 'https://studyaura9999.lovable.app/', mark: 'SA', accent: 'lime', art: 'study' },
-  { n: '02', name: 'AI Chat History Manager', type: 'Data structures · C', description: 'A chat management application that stores, organizes and retrieves conversations with linked list data structures.', tags: ['C', 'Linked lists', 'Data structures'], url: 'https://github.com/Kishorebca-1/Ai_Chat_History_Manager', mark: 'CH', accent: 'blue', art: 'chat' },
-  { n: '03', name: 'MedBand X1', type: 'Healthcare · IoT', description: 'A wearable healthcare concept pairing vital-sign monitoring with emergency response and AI-assisted alerts.', tags: ['IoT', 'SpO₂', 'AI alerts'], url: 'https://github.com/Kishorebca-1/Medband_X1', mark: 'M1', accent: 'amber', art: 'med' },
-  { n: '04', name: 'Personal Portfolio', type: 'Web development', description: 'A responsive developer portfolio that brings together projects, technical skills and a clear path to get in touch.', tags: ['HTML5', 'CSS3', 'JavaScript'], url: 'https://kishoreforge.netlify.app/', mark: 'KB', accent: 'pink', art: 'web' },
-  { n: '05', name: 'Inventory Management DB', type: 'Database design', description: 'A MySQL database for products, suppliers, orders and stock, supported by stored procedures and triggers.', tags: ['MySQL', 'SQL', 'DBMS'], mark: 'DB', accent: 'blue', art: 'data' },
-  { n: '06', name: 'Weather Info Page', type: 'Frontend experiment', description: 'A responsive weather information page with a clean interface and small animated weather details.', tags: ['HTML5', 'CSS3', 'Animation'], mark: 'WX', accent: 'lime', art: 'weather' },
-]
+  {
+    n: "01",
+    name: "Study Aura9999",
+    type: "Learning platform",
+    description:
+      "An interactive learning space for students to explore notes, practice questions and build consistent study habits.",
+    tags: ["HTML5", "CSS3", "JavaScript", "Supabase"],
+    url: "https://studyaura9999.lovable.app/",
+    mark: "SA",
+    accent: "lime",
+    art: "study",
+  },
+  {
+    n: "02",
+    name: "AI Chat History Manager",
+    type: "Data structures · C",
+    description:
+      "A chat management application that stores, organizes and retrieves conversations with linked list data structures.",
+    tags: ["C", "Linked lists", "Data structures"],
+    url: "https://github.com/Kishorebca-1/Ai_Chat_History_Manager",
+    mark: "CH",
+    accent: "blue",
+    art: "chat",
+  },
+  {
+    n: "03",
+    name: "MedBand X1",
+    type: "Healthcare · IoT",
+    description:
+      "A wearable healthcare concept pairing vital-sign monitoring with emergency response and AI-assisted alerts.",
+    tags: ["IoT", "SpO₂", "AI alerts"],
+    url: "https://github.com/Kishorebca-1/Medband_X1",
+    mark: "M1",
+    accent: "amber",
+    art: "med",
+  },
+  {
+    n: "04",
+    name: "Personal Portfolio",
+    type: "Web development",
+    description:
+      "A responsive developer portfolio that brings together projects, technical skills and a clear path to get in touch.",
+    tags: ["HTML5", "CSS3", "JavaScript"],
+    url: "https://kishoreforge.netlify.app/",
+    mark: "KB",
+    accent: "pink",
+    art: "web",
+  },
+  {
+    n: "05",
+    name: "Inventory Management DB",
+    type: "Database design",
+    description:
+      "A MySQL database for products, suppliers, orders and stock, supported by stored procedures and triggers.",
+    tags: ["MySQL", "SQL", "DBMS"],
+    mark: "DB",
+    accent: "blue",
+    art: "data",
+  },
+  {
+    n: "06",
+    name: "Weather Info Page",
+    type: "Frontend experiment",
+    description:
+      "A responsive weather information page with a clean interface and small animated weather details.",
+    tags: ["HTML5", "CSS3", "Animation"],
+    mark: "WX",
+    accent: "lime",
+    art: "weather",
+  },
+];
 const skills = [
-  { group: 'Frontend', num: '01', items: ['HTML5', 'CSS3', 'JavaScript', 'React'] },
-  { group: 'Backend', num: '02', items: ['Java', 'C Programming', 'Full Stack Fundamentals'] },
-  { group: 'Data', num: '03', items: ['MySQL', 'DBMS', 'Data Structures', 'Linked Lists'] },
-  { group: 'Ways of working', num: '04', items: ['Problem Solving', 'Debugging', 'Communication', 'Teamwork'] },
-]
+  {
+    group: "Frontend",
+    num: "01",
+    items: ["HTML5", "CSS3", "JavaScript", "React"],
+  },
+  {
+    group: "Backend",
+    num: "02",
+    items: ["Java", "C Programming", "Full Stack Fundamentals"],
+  },
+  {
+    group: "Data",
+    num: "03",
+    items: ["MySQL", "DBMS", "Data Structures", "Linked Lists"],
+  },
+  {
+    group: "Ways of working",
+    num: "04",
+    items: ["Problem Solving", "Debugging", "Communication", "Teamwork"],
+  },
+];
 const education = [
-  { years: '2025 — PRESENT', title: 'Bachelor in Computer Application', school: 'Inspiria Knowledge Campus', note: 'Studying data structures, DBMS, Java, web technologies and software engineering.', current: true },
-  { years: '2024 — 2025', title: 'Higher Secondary · 10+2', school: 'Cooch Behar Ram Bhola High School', note: 'Arts stream with Computer Application, Political Science and Geography.' },
-  { years: '2023', title: 'Secondary Education · 10th', school: 'Cooch Behar Ram Bhola High School', note: 'Built a strong academic foundation across Mathematics, Science and English.' },
-]
+  {
+    years: "2025 — PRESENT",
+    title: "Bachelor in Computer Application",
+    school: "Inspiria Knowledge Campus",
+    note: "Studying data structures, DBMS, Java, web technologies and software engineering.",
+    current: true,
+  },
+  {
+    years: "2024 — 2025",
+    title: "Higher Secondary · 10+2",
+    school: "Cooch Behar Ram Bhola High School",
+    note: "Arts stream with Computer Application, Political Science and Geography.",
+  },
+  {
+    years: "2023",
+    title: "Secondary Education · 10th",
+    school: "Cooch Behar Ram Bhola High School",
+    note: "Built a strong academic foundation across Mathematics, Science and English.",
+  },
+];
 const achievements = [
-  { title: 'C Programming Basics', issuer: 'Simplilearn SkillUp', label: 'Certificate', kind: 'certificate', tone: 'green', description: 'Completed a course covering programming concepts, operators, loops, arrays and functions.', tags: ['C', 'Programming', 'Problem solving'], href: 'https://lnkd.in/p/d-gMM5ur' },
-  { title: 'DDTA Diploma', issuer: 'Computer Training Centre', label: 'Diploma', kind: 'diploma', tone: 'amber', description: 'Completed a Diploma in Digital Techniques & Applications with practical computer knowledge.', tags: ['DDTA', 'Office', 'Computer'], href: 'https://lnkd.in/p/dPGRsjhD' },
-  { title: 'HTML & CSS', issuer: 'Frontend Development', label: 'Course', kind: 'course', tone: 'blue', description: 'Learned HTML5, CSS3, Flexbox, Grid, responsive design and modern interface development.', tags: ['HTML', 'CSS', 'Responsive design'] },
-  { title: 'MedBand X1', issuer: 'Healthcare Innovation', label: 'Innovation', kind: 'innovation', tone: 'green', description: 'Created a smart wearable healthcare concept integrating biosensors and emergency response.', tags: ['IoT', 'Healthcare', 'AI'], href: 'https://github.com/Kishorebca-1/Medband_X1' },
-  { title: 'Academic Excellence', issuer: 'Inspiria Knowledge Campus', label: 'Award', kind: 'award', tone: 'amber', description: 'Recognized for strong academic performance and continued learning.', tags: ['BCA', 'Academic', 'Excellence'] },
-  { title: 'Hackathon', issuer: 'Team Participation', label: 'Event', kind: 'event', tone: 'blue', description: 'Participated in collaborative coding competitions focused on developing innovative solutions.', tags: ['Hackathon', 'Teamwork', 'Innovation'] },
-]
+  {
+    title: "C Programming Basics",
+    issuer: "Simplilearn SkillUp",
+    label: "Certificate",
+    kind: "certificate",
+    tone: "green",
+    description:
+      "Completed a course covering programming concepts, operators, loops, arrays and functions.",
+    tags: ["C", "Programming", "Problem solving"],
+    href: "https://lnkd.in/p/d-gMM5ur",
+  },
+  {
+    title: "DDTA Diploma",
+    issuer: "Computer Training Centre",
+    label: "Diploma",
+    kind: "diploma",
+    tone: "amber",
+    description:
+      "Completed a Diploma in Digital Techniques & Applications with practical computer knowledge.",
+    tags: ["DDTA", "Office", "Computer"],
+    href: "https://lnkd.in/p/dPGRsjhD",
+  },
+  {
+    title: "HTML & CSS",
+    issuer: "Frontend Development",
+    label: "Course",
+    kind: "course",
+    tone: "blue",
+    description:
+      "Learned HTML5, CSS3, Flexbox, Grid, responsive design and modern interface development.",
+    tags: ["HTML", "CSS", "Responsive design"],
+  },
+  {
+    title: "MedBand X1",
+    issuer: "Healthcare Innovation",
+    label: "Innovation",
+    kind: "innovation",
+    tone: "green",
+    description:
+      "Created a smart wearable healthcare concept integrating biosensors and emergency response.",
+    tags: ["IoT", "Healthcare", "AI"],
+    href: "https://github.com/Kishorebca-1/Medband_X1",
+  },
+  {
+    title: "Academic Excellence",
+    issuer: "Inspiria Knowledge Campus",
+    label: "Award",
+    kind: "award",
+    tone: "amber",
+    description:
+      "Recognized for strong academic performance and continued learning.",
+    tags: ["BCA", "Academic", "Excellence"],
+  },
+  {
+    title: "Hackathon",
+    issuer: "Team Participation",
+    label: "Event",
+    kind: "event",
+    tone: "blue",
+    description:
+      "Participated in collaborative coding competitions focused on developing innovative solutions.",
+    tags: ["Hackathon", "Teamwork", "Innovation"],
+  },
+];
 const achievementStats = [
-  { value: '4+', label: 'Certificates', icon: Award },
-  { value: '6+', label: 'Projects', icon: Code2 },
-  { value: '10+', label: 'Technologies', icon: Sparkles },
-  { value: '3+', label: 'Years Learning', icon: GraduationCap },
-]
+  { value: "4+", label: "Certificates", icon: Award },
+  { value: "6+", label: "Projects", icon: Code2 },
+  { value: "10+", label: "Technologies", icon: Sparkles },
+  { value: "3+", label: "Years Learning", icon: GraduationCap },
+];
 
 function Header() {
-  const [open, setOpen] = useState(false)
-  const location = useLocation()
-  const links = [['/', 'Home'], ['/about', 'About'], ['/skills', 'Skills'], ['/work', 'Projects'], ['/achievements', 'Achievements'], ['/contact', 'Contact']]
-  return <header className="site-header"><Link to="/" className="brand" onClick={() => setOpen(false)} aria-label="Kishore Barman home"><Code2 className="brand-code" size={29} strokeWidth={3}/><span><b>Kishore</b><span className="brand-muted">.dev</span></span></Link><button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <X/> : <Menu/>}</button><nav aria-label="Main navigation" className={open ? 'main-nav nav-open' : 'main-nav'}>{links.map(([to,label]) => { const path=to.split('#')[0]; const active=location.pathname===path && (to.includes('#') ? location.hash===to.slice(path.length) : true); return <Link key={to} to={to} onClick={() => setOpen(false)} className={`nav-link ${active?'active':''}`}>{label}</Link> })}<span className="nav-mobile-cta"><Link to="/contact" onClick={() => setOpen(false)}>Hire Me <ArrowUpRight size={15}/></Link></span></nav><Link className="header-cta" to="/contact">Hire Me <ArrowUpRight size={16}/></Link><span className="route-progress" key={location.pathname+location.hash}/></header>
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const links = [
+    ["/", "Home"],
+    ["/about", "About"],
+    ["/skills", "Skills"],
+    ["/work", "Projects"],
+    ["/achievements", "Achievements"],
+    ["/contact", "Contact"],
+  ];
+  return (
+    <header className="site-header">
+      <Link
+        to="/"
+        className="brand"
+        onClick={() => setOpen(false)}
+        aria-label="Kishore Barman home"
+      >
+        <Code2 className="brand-code" size={29} strokeWidth={3} />
+        <span>
+          <b>Kishore</b>
+          <span className="brand-muted">.dev</span>
+        </span>
+      </Link>
+      <button
+        className="mobile-toggle"
+        onClick={() => setOpen(!open)}
+        aria-label={open ? "Close menu" : "Open menu"}
+      >
+        {open ? <X /> : <Menu />}
+      </button>
+      <nav
+        aria-label="Main navigation"
+        className={open ? "main-nav nav-open" : "main-nav"}
+      >
+        {links.map(([to, label]) => {
+          const path = to.split("#")[0];
+          const active =
+            location.pathname === path &&
+            (to.includes("#") ? location.hash === to.slice(path.length) : true);
+          return (
+            <Link
+              key={to}
+              to={to}
+              onClick={() => setOpen(false)}
+              className={`nav-link ${active ? "active" : ""}`}
+            >
+              {label}
+            </Link>
+          );
+        })}
+        <span className="nav-mobile-cta">
+          <Link to="/contact" onClick={() => setOpen(false)}>
+            Hire Me <ArrowUpRight size={15} />
+          </Link>
+        </span>
+      </nav>
+      <Link className="header-cta" to="/contact">
+        Hire Me <ArrowUpRight size={16} />
+      </Link>
+      <span
+        className="route-progress"
+        key={location.pathname + location.hash}
+      />
+    </header>
+  );
 }
-function Footer() { return <footer className="footer"><Link to="/" className="brand"><span className="brand-mark"><Code2 size={17}/></span><span>kishore<span className="brand-muted">.dev</span></span></Link><p>Designed with curiosity, built with care.</p><span className="mono">© {new Date().getFullYear()} KISHORE BARMAN</span></footer> }
-function Shell({ children }) { const location=useLocation(); const home=location.pathname==='/'; return <><Header/>{home ? children : <main key={location.pathname}>{children}</main>}{!home && <Footer/>}</> }
-function Eyebrow({ children, index }) { return <div className="eyebrow"><span className="eyebrow-index mono">{index}</span><span>{children}</span></div> }
-function PageHeading({ eyebrow, index, title, accent, description }) { return <div className="page-heading"><Eyebrow index={index}>{eyebrow}</Eyebrow><h1>{title} <span className="text-accent">{accent}</span></h1>{description && <p>{description}</p>}</div> }
-function ArrowLink({ to, children, ...props }) { const isExternal = to?.startsWith('http'); const Tag = isExternal ? 'a' : Link; return <Tag to={isExternal ? undefined : to} href={isExternal ? to : undefined} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noreferrer' : undefined} className="text-link" {...props}>{children}<ArrowUpRight size={16}/></Tag> }
+function Footer() {
+  return (
+    <footer className="footer">
+      <Link to="/" className="brand">
+        <span className="brand-mark">
+          <Code2 size={17} />
+        </span>
+        <span>
+          kishore<span className="brand-muted">.dev</span>
+        </span>
+      </Link>
+      <p>Designed with curiosity, built with care.</p>
+      <span className="mono">© {new Date().getFullYear()} KISHORE BARMAN</span>
+    </footer>
+  );
+}
+function Shell({ children }) {
+  const location = useLocation();
+  const home = location.pathname === "/";
+  return (
+    <>
+      <Header />
+      {home ? children : <main key={location.pathname}>{children}</main>}
+      {!home && <Footer />}
+    </>
+  );
+}
+function Eyebrow({ children, index }) {
+  return (
+    <div className="eyebrow">
+      <span className="eyebrow-index mono">{index}</span>
+      <span>{children}</span>
+    </div>
+  );
+}
+function PageHeading({ eyebrow, index, title, accent, description }) {
+  return (
+    <div className="page-heading">
+      <Eyebrow index={index}>{eyebrow}</Eyebrow>
+      <h1>
+        {title} <span className="text-accent">{accent}</span>
+      </h1>
+      {description && <p>{description}</p>}
+    </div>
+  );
+}
+function ArrowLink({ to, children, ...props }) {
+  const isExternal = to?.startsWith("http");
+  const Tag = isExternal ? "a" : Link;
+  return (
+    <Tag
+      to={isExternal ? undefined : to}
+      href={isExternal ? to : undefined}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noreferrer" : undefined}
+      className="text-link"
+      {...props}
+    >
+      {children}
+      <ArrowUpRight size={16} />
+    </Tag>
+  );
+}
 
-function ProjectCard({ project, compact = false }) { return <article className={`project-card ${project.accent} ${compact ? 'project-compact' : ''}`}><a href={project.url || profile.github} target="_blank" rel="noreferrer" className={`project-art art-${project.art}`} aria-label={`Explore ${project.name}`}><span className="art-grid"/><span className="art-orb"/><span className="art-index mono">PROJECT / {project.n}</span><span className="art-mark">{project.mark}</span><span className="art-arrow"><ArrowUpRight size={21}/></span></a><div className="project-copy"><div className="project-meta mono"><span>{project.type}</span><span>0{project.n}</span></div><h3><a href={project.url || profile.github} target="_blank" rel="noreferrer">{project.name}</a></h3><p>{project.description}</p><div className="tag-list">{project.tags.map(t => <span key={t}>{t}</span>)}</div></div></article> }
+function ProjectCard({ project, compact = false }) {
+  return (
+    <article
+      className={`project-card ${project.accent} ${compact ? "project-compact" : ""}`}
+    >
+      <a
+        href={project.url || profile.github}
+        target="_blank"
+        rel="noreferrer"
+        className={`project-art art-${project.art}`}
+        aria-label={`Explore ${project.name}`}
+      >
+        <span className="art-grid" />
+        <span className="art-orb" />
+        <span className="art-index mono">PROJECT / {project.n}</span>
+        <span className="art-mark">{project.mark}</span>
+        <span className="art-arrow">
+          <ArrowUpRight size={21} />
+        </span>
+      </a>
+      <div className="project-copy">
+        <div className="project-meta mono">
+          <span>{project.type}</span>
+          <span>0{project.n}</span>
+        </div>
+        <h3>
+          <a
+            href={project.url || profile.github}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {project.name}
+          </a>
+        </h3>
+        <p>{project.description}</p>
+        <div className="tag-list">
+          {project.tags.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
 function showcaseCard(project) {
-  const colors={lime:'#c8fa5f',blue:'#82caff',amber:'#ffd089',pink:'#e6a8dc'}
-  const accent=colors[project.accent]||colors.lime
-  const title=project.name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#151e2d"/><stop offset="1" stop-color="#080b12"/></linearGradient><radialGradient id="r"><stop stop-color="${accent}" stop-opacity=".34"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="680" fill="url(#g)"/><circle cx="900" cy="250" r="390" fill="url(#r)"/><g opacity=".1" stroke="#fff"><path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M100 0V680M200 0V680M300 0V680M400 0V680M500 0V680M600 0V680M700 0V680M800 0V680M900 0V680M1000 0V680M1100 0V680"/></g><text x="78" y="110" fill="${accent}" font-family="Arial,sans-serif" font-size="22" letter-spacing="5">KISHORE BARMAN · SELECTED WORK</text><text x="78" y="345" fill="#f0f2eb" font-family="Arial,sans-serif" font-size="76" font-weight="700">${title}</text><text x="82" y="405" fill="#a2a8a9" font-family="Arial,sans-serif" font-size="25">${project.type}</text><rect x="82" y="490" width="90" height="5" rx="2" fill="${accent}"/><text x="1080" y="570" text-anchor="end" fill="#c8fa5f" font-family="Arial,sans-serif" font-size="42" font-weight="700">${project.n}</text></svg>`
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  const colors = {
+    lime: "#c8fa5f",
+    blue: "#82caff",
+    amber: "#ffd089",
+    pink: "#e6a8dc",
+  };
+  const accent = colors[project.accent] || colors.lime;
+  const title = project.name
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#151e2d"/><stop offset="1" stop-color="#080b12"/></linearGradient><radialGradient id="r"><stop stop-color="${accent}" stop-opacity=".34"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="680" fill="url(#g)"/><circle cx="900" cy="250" r="390" fill="url(#r)"/><g opacity=".1" stroke="#fff"><path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M100 0V680M200 0V680M300 0V680M400 0V680M500 0V680M600 0V680M700 0V680M800 0V680M900 0V680M1000 0V680M1100 0V680"/></g><text x="78" y="110" fill="${accent}" font-family="Arial,sans-serif" font-size="22" letter-spacing="5">KISHORE BARMAN · SELECTED WORK</text><text x="78" y="345" fill="#f0f2eb" font-family="Arial,sans-serif" font-size="76" font-weight="700">${title}</text><text x="82" y="405" fill="#a2a8a9" font-family="Arial,sans-serif" font-size="25">${project.type}</text><rect x="82" y="490" width="90" height="5" rx="2" fill="${accent}"/><text x="1080" y="570" text-anchor="end" fill="#c8fa5f" font-family="Arial,sans-serif" font-size="42" font-weight="700">${project.n}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function About() { return <div className="page-width inner-page"><PageHeading index="01" eyebrow="THE PERSON BEHIND THE CODE" title="Hello, I’m" accent="Kishore." description="A computer applications student, a curious builder and a lifelong learner from West Bengal, India."/><section className="about-intro"><div className="about-image"><img src="/images/profile.jpg" alt="Kishore Barman"/><span className="mono">A RECENT PORTRAIT · KB</span></div><div className="about-bio"><Eyebrow index="01A">MY STORY, SO FAR</Eyebrow><h2>Good work starts with a good <span className="text-accent">question.</span></h2><p>I’m Kishore Barman, a BCA student who enjoys understanding how things work and making useful things for the web. I’m currently building my foundations in Java, React and MySQL.</p><p>My route into development is powered by small experiments, patient problem solving, and a desire to keep improving. My goal is to grow into a full stack developer and contribute to projects that make a real difference.</p><div className="about-facts"><span><MapPin size={15}/>{profile.location}</span><span><GraduationCap size={16}/>BCA · 2025 — present</span><span><BriefcaseBusiness size={15}/>Open to internships</span></div><div className="hero-social"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={16}/> GitHub <ArrowUpRight size={13}/></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn <ArrowUpRight size={13}/></a></div></div></section><section className="education-section"><div className="section-top"><div><Eyebrow index="02">WHERE I’VE BEEN LEARNING</Eyebrow><h2>Education <span className="text-accent">timeline.</span></h2></div></div><div className="timeline">{education.map((item,i)=><article className="timeline-item" key={item.years}><div className="timeline-marker">0{i+1}</div><div className="timeline-card"><div className="timeline-meta mono">{item.years}{item.current&&<span className="current-chip"><i/> CURRENT</span>}</div><h3>{item.title}</h3><h4>{item.school}</h4><p>{item.note}</p></div></article>)}</div></section><section className="hobbies-section" id="hobbies"><div className="section-top"><div><Eyebrow index="03">LIFE OUTSIDE THE CODE</Eyebrow><h2>My <span className="text-accent">hobbies.</span></h2></div></div><PendulumWipeHero className="hobbies-pendulum" height="min(68svh, 620px)" brand="KISHORE · OFF THE CLOCK" links={[]} questions={['A QUIET MOMENT?', 'A LITTLE MOVEMENT?', 'MY NEXT IDEA?', 'A NEW PLACE?']} answers={['READING.', 'FITNESS.', 'COFFEE & CODING.', 'PROBLEM SOLVING.', 'GAMING.', 'TRAVELLING.']} tagline="Reading · fitness · coffee · coding · problem solving · gaming · travelling" ctaLabel="Say hello" ctaHref="/contact" autoplay/></section></div> }
+function About() {
+  return (
+    <div className="page-width inner-page">
+      <PageHeading
+        index="01"
+        eyebrow="THE PERSON BEHIND THE CODE"
+        title="Hello, I’m"
+        accent="Kishore."
+        description="A computer applications student, a curious builder and a lifelong learner from West Bengal, India."
+      />
+      <section className="about-intro">
+        <div className="about-image">
+          <img src="/images/profile.jpg" alt="Kishore Barman" />
+          <span className="mono">A RECENT PORTRAIT · KB</span>
+        </div>
+        <div className="about-bio">
+          <Eyebrow index="01A">MY STORY, SO FAR</Eyebrow>
+          <h2>
+            Good work starts with a good{" "}
+            <span className="text-accent">question.</span>
+          </h2>
+          <p>
+            I’m Kishore Barman, a BCA student who enjoys understanding how
+            things work and making useful things for the web. I’m currently
+            building my foundations in Java, React and MySQL.
+          </p>
+          <p>
+            My route into development is powered by small experiments, patient
+            problem solving, and a desire to keep improving. My goal is to grow
+            into a full stack developer and contribute to projects that make a
+            real difference.
+          </p>
+          <div className="about-facts">
+            <span>
+              <MapPin size={15} />
+              {profile.location}
+            </span>
+            <span>
+              <GraduationCap size={16} />
+              BCA · 2025 — present
+            </span>
+            <span>
+              <BriefcaseBusiness size={15} />
+              Open to internships
+            </span>
+          </div>
+          <div className="hero-social">
+            <a href={profile.github} target="_blank" rel="noreferrer">
+              <Github size={16} /> GitHub <ArrowUpRight size={13} />
+            </a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer">
+              <Linkedin size={16} /> LinkedIn <ArrowUpRight size={13} />
+            </a>
+          </div>
+        </div>
+      </section>
+      <section className="education-section">
+        <div className="section-top">
+          <div>
+            <Eyebrow index="02">WHERE I’VE BEEN LEARNING</Eyebrow>
+            <h2>
+              Education <span className="text-accent">timeline.</span>
+            </h2>
+          </div>
+        </div>
+        <div className="timeline">
+          {education.map((item, i) => (
+            <article className="timeline-item" key={item.years}>
+              <div className="timeline-marker">0{i + 1}</div>
+              <div className="timeline-card">
+                <div className="timeline-meta mono">
+                  {item.years}
+                  {item.current && (
+                    <span className="current-chip">
+                      <i /> CURRENT
+                    </span>
+                  )}
+                </div>
+                <h3>{item.title}</h3>
+                <h4>{item.school}</h4>
+                <p>{item.note}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="hobbies-section" id="hobbies">
+        <div className="section-top">
+          <div>
+            <Eyebrow index="03">LIFE OUTSIDE THE CODE</Eyebrow>
+            <h2>
+              My <span className="text-accent">hobbies.</span>
+            </h2>
+          </div>
+        </div>
+        <PendulumWipeHero
+          className="hobbies-pendulum"
+          height="min(68svh, 620px)"
+          brand="KISHORE · OFF THE CLOCK"
+          links={[]}
+          questions={[
+            "A QUIET MOMENT?",
+            "A LITTLE MOVEMENT?",
+            "MY NEXT IDEA?",
+            "A NEW PLACE?",
+          ]}
+          answers={[
+            "READING.",
+            "FITNESS.",
+            "COFFEE & CODING.",
+            "PROBLEM SOLVING.",
+            "GAMING.",
+            "TRAVELLING.",
+          ]}
+          tagline="Reading · fitness · coffee · coding · problem solving · gaming · travelling"
+          ctaLabel="Say hello"
+          ctaHref="/contact"
+          autoplay
+        />
+      </section>
+    </div>
+  );
+}
 
-function Work() { return <div className="page-width inner-page"><PageHeading index="02" eyebrow="A COLLECTION OF BUILDS & EXPERIMENTS" title="Work in" accent="progress." description="A growing collection of learning projects, small experiments and ideas brought to life."/><section className="project-deck-section"><div className="deck-heading"><Eyebrow index="01A">A CLOSER LOOK</Eyebrow><h2>Ideas in <span className="text-accent">motion.</span></h2><p>Drag, click, or use the arrow keys to move through selected projects.</p></div><TumbleDeckShowcase cards={projects.map(project=>({src:showcaseCard(project),alt:`Project artwork for ${project.name}`}))} height="min(72svh, 700px)" aspect={1.78} scrollPerCard={420} depth={4} background="#0e1422" ariaLabel="Selected project showcase"/></section><div className="work-filter-row"><span className="mono">06 PROJECTS · UPDATED AS I BUILD</span><span className="work-filter"><i/> SELECTED PROJECTS</span></div><div className="project-grid work-grid">{projects.map(p=><ProjectCard key={p.n} project={p}/>)}</div><div className="github-callout"><div className="github-stamp"><Github size={23}/></div><div><span className="mono">THE REPOSITORIES KEEP GROWING</span><h3>More experiments live on GitHub.</h3></div><Button variant="secondary" asChild><a href={profile.github} target="_blank" rel="noreferrer">Visit GitHub <ArrowUpRight size={16}/></a></Button></div></div> }
+function Work() {
+  return (
+    <div className="page-width inner-page">
+      <PageHeading
+        index="02"
+        eyebrow="A COLLECTION OF BUILDS & EXPERIMENTS"
+        title="Work in"
+        accent="progress."
+        description="A growing collection of learning projects, small experiments and ideas brought to life."
+      />
+      <section className="project-deck-section">
+        <div className="deck-heading">
+          <Eyebrow index="01A">A CLOSER LOOK</Eyebrow>
+          <h2>
+            Ideas in <span className="text-accent">motion.</span>
+          </h2>
+          <p>
+            Drag, click, or use the arrow keys to move through selected
+            projects.
+          </p>
+        </div>
+        <TumbleDeckShowcase
+          cards={projects.map((project) => ({
+            src: showcaseCard(project),
+            alt: `Project artwork for ${project.name}`,
+          }))}
+          height="min(72svh, 700px)"
+          aspect={1.78}
+          scrollPerCard={420}
+          depth={4}
+          background="#0e1422"
+          ariaLabel="Selected project showcase"
+        />
+      </section>
+      <div className="work-filter-row">
+        <span className="mono">06 PROJECTS · UPDATED AS I BUILD</span>
+        <span className="work-filter">
+          <i /> SELECTED PROJECTS
+        </span>
+      </div>
+      <div className="project-grid work-grid">
+        {projects.map((p) => (
+          <ProjectCard key={p.n} project={p} />
+        ))}
+      </div>
+      <div className="github-callout">
+        <div className="github-stamp">
+          <Github size={23} />
+        </div>
+        <div>
+          <span className="mono">THE REPOSITORIES KEEP GROWING</span>
+          <h3>More experiments live on GitHub.</h3>
+        </div>
+        <Button variant="secondary" asChild>
+          <a href={profile.github} target="_blank" rel="noreferrer">
+            Visit GitHub <ArrowUpRight size={16} />
+          </a>
+        </Button>
+      </div>
+    </div>
+  );
+}
 
-function Achievements() { return <div className="page-width inner-page achievements-page"><PageHeading index="04" eyebrow="MILESTONES & RECOGNITION" title="Achievements &" accent="certifications." description="A collection of certifications, awards and milestones that reflect my learning journey and passion for technology."/><section className="achievement-stats" aria-label="Achievement summary">{achievementStats.map((item,index)=>{const Icon=item.icon;return <article className="achievement-stat" key={item.label}><span className="achievement-stat-icon"><Icon size={19}/></span><span className="mono">0{index+1} / SUMMARY</span><strong>{item.value}</strong><p>{item.label}</p></article>})}</section><AchievementShowcase achievements={achievements}/></div> }
+function Achievements() {
+  return (
+    <div className="page-width inner-page achievements-page">
+      <PageHeading
+        index="04"
+        eyebrow="MILESTONES & RECOGNITION"
+        title="Achievements &"
+        accent="certifications."
+        description="A collection of certifications, awards and milestones that reflect my learning journey and passion for technology."
+      />
+      <section className="achievement-stats" aria-label="Achievement summary">
+        {achievementStats.map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <article className="achievement-stat" key={item.label}>
+              <span className="achievement-stat-icon">
+                <Icon size={19} />
+              </span>
+              <span className="mono">0{index + 1} / SUMMARY</span>
+              <strong>{item.value}</strong>
+              <p>{item.label}</p>
+            </article>
+          );
+        })}
+      </section>
+      <AchievementShowcase achievements={achievements} />
+    </div>
+  );
+}
 
-function Skills() { const art=['verdant','glacier','dusk','aurora']; return <div className="page-width inner-page"><PageHeading index="03" eyebrow="TOOLS I’M LEARNING & USING" title="My current" accent="toolkit." description="A foundation I’m growing one project and one problem at a time."/><section className="skills-layout"><div className="skills-folder-grid">{skills.map((group,i)=><GlassFolder key={group.group} label={group.group} meta={`${group.items.length} skills`} tone="dark" art={art[i]} seed={i+3} action="none" width={250} files={group.items.map((name,j)=>({name,meta:`${group.num}.${String(j+1).padStart(2,'0')} · ${group.group}`}))}/>)}</div><aside className="learning-card"><div className="learning-symbol"><Code2 size={26}/></div><span className="mono">THE NEXT COMMIT</span><h2>Learning is part of the <span className="text-accent">work.</span></h2><p>I’m strengthening the fundamentals behind the interfaces: clean code, good data structures and thoughtful problem solving.</p><div className="learning-status"><span className="status-dot"/> ALWAYS IN PROGRESS</div></aside></section><section className="tools-strip"><Eyebrow index="01">TOOLS & TECHNOLOGIES</Eyebrow><div><span>VS Code</span><span>Git & GitHub</span><span>MySQL</span><span>HTML & CSS</span><span>Java</span><span>React</span><span>JavaScript</span></div></section><ContactBanner/></div> }
+function Skills() {
+  const art = ["verdant", "glacier", "dusk", "aurora"];
+  return (
+    <div className="page-width inner-page">
+      <PageHeading
+        index="03"
+        eyebrow="TOOLS I’M LEARNING & USING"
+        title="My current"
+        accent="toolkit."
+        description="A foundation I’m growing one project and one problem at a time."
+      />
+      <section className="skills-layout">
+        <div className="skills-folder-grid">
+          {skills.map((group, i) => (
+            <GlassFolder
+              key={group.group}
+              label={group.group}
+              meta={`${group.items.length} skills`}
+              tone="dark"
+              art={art[i]}
+              seed={i + 3}
+              action="none"
+              width={250}
+              files={group.items.map((name, j) => ({
+                name,
+                meta: `${group.num}.${String(j + 1).padStart(2, "0")} · ${group.group}`,
+              }))}
+            />
+          ))}
+        </div>
+        <aside className="learning-card">
+          <div className="learning-symbol">
+            <Code2 size={26} />
+          </div>
+          <span className="mono">THE NEXT COMMIT</span>
+          <h2>
+            Learning is part of the <span className="text-accent">work.</span>
+          </h2>
+          <p>
+            I’m strengthening the fundamentals behind the interfaces: clean
+            code, good data structures and thoughtful problem solving.
+          </p>
+          <div className="learning-status">
+            <span className="status-dot" /> ALWAYS IN PROGRESS
+          </div>
+        </aside>
+      </section>
+      <section className="tools-strip">
+        <Eyebrow index="01">TOOLS & TECHNOLOGIES</Eyebrow>
+        <div>
+          <span>VS Code</span>
+          <span>Git & GitHub</span>
+          <span>MySQL</span>
+          <span>HTML & CSS</span>
+          <span>Java</span>
+          <span>React</span>
+          <span>JavaScript</span>
+        </div>
+      </section>
+      <ContactBanner />
+    </div>
+  );
+}
 
-function ContactBanner() { return <section className="contact-banner page-width"><div className="contact-banner-art"><span>↗</span><i/><i/><i/></div><div className="contact-banner-copy"><Eyebrow index="04">HAVE AN IDEA IN MIND?</Eyebrow><h2>Let’s make<br/><span className="text-accent">something good.</span></h2><p>Open to internship opportunities, collaborations, and conversations about building for the web.</p><Button asChild><Link to="/contact">Start a conversation <ArrowUpRight size={16}/></Link></Button></div><div className="contact-banner-foot mono"><span>GOOD THINGS START SOMEWHERE.</span><ArrowUpRight size={18}/></div></section> }
+function ContactBanner() {
+  return (
+    <section className="contact-banner page-width">
+      <div className="contact-banner-art">
+        <span>↗</span>
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="contact-banner-copy">
+        <Eyebrow index="04">HAVE AN IDEA IN MIND?</Eyebrow>
+        <h2>
+          Let’s make
+          <br />
+          <span className="text-accent">something good.</span>
+        </h2>
+        <p>
+          Open to internship opportunities, collaborations, and conversations
+          about building for the web.
+        </p>
+        <Button asChild>
+          <Link to="/contact">
+            Start a conversation <ArrowUpRight size={16} />
+          </Link>
+        </Button>
+      </div>
+      <div className="contact-banner-foot mono">
+        <span>GOOD THINGS START SOMEWHERE.</span>
+        <ArrowUpRight size={18} />
+      </div>
+    </section>
+  );
+}
 
-function Contact() { const [sent, setSent] = useState(false); const [form, setForm] = useState({name:'',email:'',subject:'',message:''}); const update = e => setForm({...form,[e.target.name]:e.target.value}); const submit = e => { e.preventDefault(); window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(form.subject || `Portfolio enquiry from ${form.name}`)}&body=${encodeURIComponent(`Hi Kishore,\n\n${form.message}\n\nFrom ${form.name} (${form.email})`)}`; setSent(true) }; return <div className="page-width inner-page contact-page"><PageHeading index="05" eyebrow="SAY HELLO, ASK A QUESTION, START A CONVERSATION" title="Let’s talk" accent="about it." description="Have an internship, a project idea, or a question? My inbox is open."/><section className="contact-layout"><div className="contact-form-wrap"><div className="form-heading"><span className="form-icon"><Mail size={19}/></span><div><h2>Send a message</h2><p>It goes straight to my email app.</p></div></div>{sent && <p className="form-success"><Check size={16}/> Your email app should open with your message.</p>}<form className="contact-form" onSubmit={submit}><label>Your name<input name="name" value={form.name} onChange={update} placeholder="e.g. Alex Morgan" required/></label><label>Email address<input name="email" type="email" value={form.email} onChange={update} placeholder="alex@company.com" required/></label><label>What’s this about?<input name="subject" value={form.subject} onChange={update} placeholder="Internship, collaboration…" required/></label><label>Your message<textarea name="message" rows="5" value={form.message} onChange={update} placeholder="Tell me a little about it…" required/></label><Button type="submit">Write to Kishore <Send size={15}/></Button><span className="form-note mono">THIS OPENS A NEW EMAIL DRAFT IN YOUR MAIL APP.</span></form></div><aside className="contact-aside"><div className="contact-info-card"><span className="mono">FIND ME HERE</span><h3>Open to new<br/><span className="text-accent">conversations.</span></h3><p>Currently open to internships, collaborations, and good questions about tech.</p><a className="contact-email" href={`mailto:${profile.email}`}><AtSign size={16}/>{profile.email}<ArrowUpRight size={14}/></a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github/>GitHub<ArrowUpRight size={14}/></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin/>LinkedIn<ArrowUpRight size={14}/></a></div></div><div className="contact-location"><MapPin size={16}/><div><span className="mono">BASED IN</span><b>{profile.location}</b></div><span className="location-globe">◎</span></div></aside></section></div> }
+function Contact() {
+  const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const submit = (e) => {
+    e.preventDefault();
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(form.subject || `Portfolio enquiry from ${form.name}`)}&body=${encodeURIComponent(`Hi Kishore,\n\n${form.message}\n\nFrom ${form.name} (${form.email})`)}`;
+    setSent(true);
+  };
+  return (
+    <div className="page-width inner-page contact-page">
+      <PageHeading
+        index="05"
+        eyebrow="SAY HELLO, ASK A QUESTION, START A CONVERSATION"
+        title="Let’s talk"
+        accent="about it."
+        description="Have an internship, a project idea, or a question? My inbox is open."
+      />
+      <section className="contact-layout">
+        <div className="contact-form-wrap">
+          <div className="form-heading">
+            <span className="form-icon">
+              <Mail size={19} />
+            </span>
+            <div>
+              <h2>Send a message</h2>
+              <p>It goes straight to my email app.</p>
+            </div>
+          </div>
+          {sent && (
+            <p className="form-success">
+              <Check size={16} /> Your email app should open with your message.
+            </p>
+          )}
+          <form className="contact-form" onSubmit={submit}>
+            <label>
+              Your name
+              <input
+                name="name"
+                value={form.name}
+                onChange={update}
+                placeholder="e.g. Alex Morgan"
+                required
+              />
+            </label>
+            <label>
+              Email address
+              <input
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={update}
+                placeholder="alex@company.com"
+                required
+              />
+            </label>
+            <label>
+              What’s this about?
+              <input
+                name="subject"
+                value={form.subject}
+                onChange={update}
+                placeholder="Internship, collaboration…"
+                required
+              />
+            </label>
+            <label>
+              Your message
+              <textarea
+                name="message"
+                rows="5"
+                value={form.message}
+                onChange={update}
+                placeholder="Tell me a little about it…"
+                required
+              />
+            </label>
+            <Button type="submit">
+              Write to Kishore <Send size={15} />
+            </Button>
+            <span className="form-note mono">
+              THIS OPENS A NEW EMAIL DRAFT IN YOUR MAIL APP.
+            </span>
+          </form>
+        </div>
+        <aside className="contact-aside">
+          <div className="contact-info-card">
+            <span className="mono">FIND ME HERE</span>
+            <h3>
+              Open to new
+              <br />
+              <span className="text-accent">conversations.</span>
+            </h3>
+            <p>
+              Currently open to internships, collaborations, and good questions
+              about tech.
+            </p>
+            <a className="contact-email" href={`mailto:${profile.email}`}>
+              <AtSign size={16} />
+              {profile.email}
+              <ArrowUpRight size={14} />
+            </a>
+            <div className="contact-socials">
+              <a href={profile.github} target="_blank" rel="noreferrer">
+                <Github />
+                GitHub
+                <ArrowUpRight size={14} />
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                <Linkedin />
+                LinkedIn
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+          <div className="contact-location">
+            <MapPin size={16} />
+            <div>
+              <span className="mono">BASED IN</span>
+              <b>{profile.location}</b>
+            </div>
+            <span className="location-globe">◎</span>
+          </div>
+        </aside>
+      </section>
+    </div>
+  );
+}
 
-function NotFound() { return <div className="page-width not-found"><span className="mono">404 / PAGE NOT FOUND</span><h1>Looks like a<br/><span className="text-accent">missing semicolon.</span></h1><Button asChild><Link to="/">Back to home <ArrowLeft size={15}/></Link></Button></div> }
+function NotFound() {
+  return (
+    <div className="page-width not-found">
+      <span className="mono">404 / PAGE NOT FOUND</span>
+      <h1>
+        Looks like a<br />
+        <span className="text-accent">missing semicolon.</span>
+      </h1>
+      <Button asChild>
+        <Link to="/">
+          Back to home <ArrowLeft size={15} />
+        </Link>
+      </Button>
+    </div>
+  );
+}
 
-export default function App() { return <Shell><Routes><Route path="/" element={<HomePage profile={profile} projects={projects}/>}/><Route path="/about" element={<About/>}/><Route path="/work" element={<Work/>}/><Route path="/skills" element={<Skills/>}/><Route path="/achievements" element={<Achievements/>}/><Route path="/contact" element={<Contact/>}/><Route path="*" element={<NotFound/>}/></Routes></Shell> }
+export default function App() {
+  return (
+    <Shell>
+      <Routes>
+        <Route
+          path="/"
+          element={<HomePage profile={profile} projects={projects} />}
+        />
+        <Route path="/about" element={<About />} />
+        <Route path="/work" element={<Work />} />
+        <Route path="/skills" element={<Skills />} />
+        <Route path="/achievements" element={<Achievements />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Shell>
+  );
+}

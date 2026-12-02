@@ -1,44 +1,91 @@
 /* Palette sampled from the original Personal_Portfolio theme. */
-:root{
-  --bg:#070b16;
-  --panel:#171929;
-  --panel2:#121b2b;
-  --line:#2a2d42;
-  --lime:#58d64d;
-  --green:#58d64d;
-  --yellow:#ffc83d;
-  --muted:#9aa1b5;
+:root {
+  --bg: #070b16;
+  --panel: #171929;
+  --panel2: #121b2b;
+  --line: #2a2d42;
+  --lime: #58d64d;
+  --green: #58d64d;
+  --yellow: #ffc83d;
+  --muted: #9aa1b5;
 }
-.site-header{background:rgba(15,17,35,.94)}
-.header-cta,.nav-mobile-cta a{background:linear-gradient(105deg,#00d98b,#79ffab)}
-.header-cta:hover{background:linear-gradient(105deg,#21e89a,#8affb5)}
-.button-primary{background:#58d64d;color:#070b16}
-.text-accent,.text-link,.eyebrow-index{color:#58d64d}
-.home-author-hero{
-  --color-ea-page:#070b16;
-  --color-ea-accent:#58d64d;
-  --color-ea-ink:#fff;
-  --color-ea-muted:#9aa1b5;
-  --color-ea-paper:#171929;
-  background-color:transparent!important;
+.site-header {
+  background: rgba(15, 17, 35, 0.94);
 }
-.home-profile-kicker i{background-color:#58d64d}
-.home-profile-copy h2 span,.home-profile-stats strong{color:#58d64d}
-.home-profile-primary{background:linear-gradient(105deg,#00d98b,#79ffab);color:#071610}
-.home-profile-primary:hover{background:linear-gradient(105deg,#21e89a,#8affb5)}
-.home-profile-secondary:hover,.home-profile-socials a:hover{border-color:#58d64d;color:#58d64d}
-.home-profile-socials a:hover{background:#58d64d10}
-.home-profile-stats article{background:#171929;border-color:#2a2d42}
+.header-cta,
+.nav-mobile-cta a {
+  background: linear-gradient(105deg, #00d98b, #79ffab);
+}
+.header-cta:hover {
+  background: linear-gradient(105deg, #21e89a, #8affb5);
+}
+.button-primary {
+  background: #58d64d;
+  color: #070b16;
+}
+.text-accent,
+.text-link,
+.eyebrow-index {
+  color: #58d64d;
+}
+.home-author-hero {
+  --color-ea-page: #070b16;
+  --color-ea-accent: #58d64d;
+  --color-ea-ink: #fff;
+  --color-ea-muted: #9aa1b5;
+  --color-ea-paper: #171929;
+  background-color: transparent !important;
+}
+.home-profile-kicker i {
+  background-color: #58d64d;
+}
+.home-profile-copy h2 span,
+.home-profile-stats strong {
+  color: #58d64d;
+}
+.home-profile-primary {
+  background: linear-gradient(105deg, #00d98b, #79ffab);
+  color: #071610;
+}
+.home-profile-primary:hover {
+  background: linear-gradient(105deg, #21e89a, #8affb5);
+}
+.home-profile-secondary:hover,
+.home-profile-socials a:hover {
+  border-color: #58d64d;
+  color: #58d64d;
+}
+.home-profile-socials a:hover {
+  background: #58d64d10;
+}
+.home-profile-stats article {
+  background: #171929;
+  border-color: #2a2d42;
+}
 /* Draw the grid on each page canvas, above its base fill and beneath its content. */
-html,body,#root{background-color:#070b16!important}
-body{background-image:none!important}
-body:before{display:none!important}
-main{
-  position:relative;
-  isolation:isolate;
-  background-color:#070b16!important;
-  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)!important;
-  background-size:45px 45px!important;
-  background-attachment:fixed;
+html,
+body,
+#root {
+  background-color: #070b16 !important;
 }
-.inner-page{background:transparent!important}
+body {
+  background-image: none !important;
+}
+body:before {
+  display: none !important;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  background-color: #070b16 !important;
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+  background-size: 45px 45px !important;
+  background-attachment: fixed;
+}
+.inner-page {
+  background: transparent !important;
+}

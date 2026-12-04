@@ -869,6 +869,41 @@ button {
 .work-cards-header {
   margin-top: 12px;
 }
+.linkedin-post-modal {
+  background: #0d1424;
+  border: 1px solid #242f47;
+  border-radius: 22px;
+  overflow: hidden;
+  color: #f0f2eb;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
+}
+.linkedin-post-image {
+  display: block;
+  width: 100%;
+  max-height: 46svh;
+  object-fit: cover;
+}
+.linkedin-post-body {
+  padding: 26px 28px 28px;
+}
+.linkedin-post-body h3 {
+  margin: 4px 0 10px;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+.linkedin-post-body p {
+  margin: 0 0 18px;
+  color: #aeb8bd;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.linkedin-post-body .pp-tech-stack {
+  padding: 0 0 20px;
+}
+.linkedin-post-actions {
+  display: flex;
+  justify-content: flex-start;
+}
 .github-callout {
   margin-top: 60px;
   padding: 25px 28px;

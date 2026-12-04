@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
@@ -23,8 +24,9 @@ import HomePage from "./components/HomePage.jsx";
 import TumbleDeckShowcase from "./components/TumbleDeckShowcase.tsx";
 import GlassFolder from "./components/GlassFolder.tsx";
 import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
-import AchievementShowcase from "./components/AchievementShowcase.jsx";
 import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
+import GlassCube from "./components/GlassCube.tsx";
+import CertificatesSection from "./components/CertificatesSection.tsx";
 
 const profile = {
   name: "Kishore Barman",
@@ -148,19 +150,43 @@ const skills = [
     items: ["HTML5", "CSS3", "JavaScript", "React"],
   },
   {
-    group: "Backend",
+    group: "Programming & Algorithms",
     num: "02",
-    items: ["Java", "C Programming", "Full Stack Fundamentals"],
+    items: [
+      "C Programming",
+      "Python",
+      "Java",
+      "Data Structures & Algorithms",
+      "AI-Assisted Coding",
+    ],
   },
   {
-    group: "Data",
+    group: "Backend & APIs",
     num: "03",
-    items: ["MySQL", "DBMS", "Data Structures", "Linked Lists"],
+    items: ["Node.js", "FastAPI", "REST API Development", "Docker"],
   },
   {
-    group: "Ways of working",
+    group: "Databases & Analytics",
     num: "04",
-    items: ["Problem Solving", "Debugging", "Communication", "Teamwork"],
+    items: ["SQL", "MySQL", "PostgreSQL", "MongoDB", "Data Analysis"],
+  },
+  {
+    group: "Cloud & AI",
+    num: "05",
+    items: [
+      "AWS Fundamentals",
+      "Google Cloud",
+      "Generative AI",
+      "Large Language Models",
+      "AI Principles",
+      "Gemini Enterprise",
+      "Multi-Agent Workflows",
+    ],
+  },
+  {
+    group: "Professional Skills",
+    num: "06",
+    items: ["Communication", "Technical Research", "Problem Solving", "Debugging"],
   },
 ];
 const education = [
@@ -725,14 +751,52 @@ function Work() {
 }
 
 function Achievements() {
+  const defaultSlides = achievements.map((item, idx) => ({
+    title: item.title,
+    caption: item.description,
+    palette: ["alpine", "dawn", "dusk", "mist"][idx % 4],
+    seed: (idx + 1) * 11,
+    date: `${item.label} · ${item.issuer}`,
+    href: item.href || profile.linkedin,
+    tags: item.tags,
+  }));
+
+  const [slides, setSlides] = useState(defaultSlides);
+  const [selectedPost, setSelectedPost] = useState(null);
+
+  useEffect(() => {
+    const feedUrl =
+      import.meta.env.VITE_LINKEDIN_FEED_URL || "/linkedin-posts.json";
+    let active = true;
+    fetch(feedUrl)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !Array.isArray(data) || data.length === 0) return;
+        setSlides(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedPost) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setSelectedPost(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectedPost]);
+
   return (
     <div className="page-width inner-page achievements-page">
       <PageHeading
         index="04"
-        eyebrow="MILESTONES & RECOGNITION"
+        eyebrow="MILESTONES & LINKEDIN POSTS"
         title="Achievements &"
-        accent="certifications."
-        description="A collection of certifications, awards and milestones that reflect my learning journey and passion for technology."
+        accent="LinkedIn feed."
+        description="Click any polaroid print to pop open the full LinkedIn post. Posts load automatically from your LinkedIn feed."
       />
       <section className="achievement-stats" aria-label="Achievement summary">
         {achievementStats.map((item, index) => {
@@ -749,21 +813,81 @@ function Achievements() {
           );
         })}
       </section>
-      <AchievementShowcase achievements={achievements} />
+      <CertificatesSection />
+      {selectedPost &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="ffl-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPost.title || "LinkedIn Post"}
+            onClick={() => setSelectedPost(null)}
+          >
+            <button
+              type="button"
+              className="ffl-modal-close"
+              aria-label="Close LinkedIn post"
+              onClick={() => setSelectedPost(null)}
+            >
+              ×
+            </button>
+            <div
+              className="ffl-modal-panel linkedin-post-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {selectedPost.image ? (
+                <img
+                  src={selectedPost.image}
+                  alt={selectedPost.alt || selectedPost.title || ""}
+                  className="linkedin-post-image"
+                />
+              ) : null}
+              <div className="linkedin-post-body">
+                <span className="pp-links-kicker">
+                  {selectedPost.date || "LINKEDIN POST"}
+                </span>
+                <h3>{selectedPost.title}</h3>
+                <p>{selectedPost.caption}</p>
+                {Array.isArray(selectedPost.tags) &&
+                selectedPost.tags.length > 0 ? (
+                  <div className="pp-tech-stack">
+                    {selectedPost.tags.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="linkedin-post-actions">
+                  <a
+                    href={selectedPost.href || profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="pp-link-pill pp-link-pill-primary"
+                  >
+                    <Linkedin size={16} />
+                    <span>View on LinkedIn</span>
+                    <ArrowUpRight size={15} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
 
 function Skills() {
-  const art = ["verdant", "glacier", "dusk", "aurora"];
+  const art = ["verdant", "glacier", "dusk", "aurora", "verdant", "glacier"];
   return (
     <div className="page-width inner-page">
       <PageHeading
         index="03"
-        eyebrow="TOOLS I’M LEARNING & USING"
+        eyebrow="SKILLS & AREAS OF FOCUS"
         title="My current"
         accent="toolkit."
-        description="A foundation I’m growing one project and one problem at a time."
+        description="A current snapshot of skills from certificates, coursework, and hands-on projects."
       />
       <section className="skills-layout">
         <div className="skills-folder-grid">
@@ -793,8 +917,9 @@ function Skills() {
             Learning is part of the <span className="text-accent">work.</span>
           </h2>
           <p>
-            I’m strengthening the fundamentals behind the interfaces: clean
-            code, good data structures and thoughtful problem solving.
+            I’m building on my certificates with hands-on work in APIs,
+            databases, cloud tools and AI, while strengthening clean code and
+            problem solving.
           </p>
           <div className="learning-status">
             <span className="status-dot" /> ALWAYS IN PROGRESS
@@ -806,11 +931,19 @@ function Skills() {
         <div>
           <span>VS Code</span>
           <span>Git & GitHub</span>
-          <span>MySQL</span>
           <span>HTML & CSS</span>
-          <span>Java</span>
-          <span>React</span>
           <span>JavaScript</span>
+          <span>React</span>
+          <span>Python</span>
+          <span>Node.js</span>
+          <span>FastAPI</span>
+          <span>Docker</span>
+          <span>MySQL</span>
+          <span>PostgreSQL</span>
+          <span>MongoDB</span>
+          <span>AWS</span>
+          <span>Google Cloud</span>
+          <span>Java</span>
         </div>
       </section>
       <ContactBanner />
@@ -853,6 +986,7 @@ function ContactBanner() {
 }
 
 function Contact() {
+  const [introDone, setIntroDone] = useState(false);
   const [status, setStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [sending, setSending] = useState(false);
@@ -924,6 +1058,45 @@ function Contact() {
   };
   return (
     <div className="page-width inner-page contact-page">
+      {!introDone && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+          }}
+        >
+          <GlassCube
+            palette="fire"
+            theme="auto"
+            cameraDistance={14.2}
+            interactive={false}
+            wheelZoom={false}
+            className="h-full w-full"
+          />
+          <button
+            type="button"
+            onClick={() => setIntroDone(true)}
+            style={{
+              position: "absolute",
+              bottom: "24px",
+              right: "24px",
+              zIndex: 20,
+              padding: "8px 16px",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.28)",
+              background: "rgba(20, 22, 28, 0.72)",
+              color: "#ffffff",
+              fontSize: "0.8rem",
+              fontWeight: 500,
+              cursor: "pointer",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            Continue to Connect →
+          </button>
+        </div>
+      )}
       <PageHeading
         index="05"
         eyebrow="SAY HELLO, ASK A QUESTION, START A CONVERSATION"

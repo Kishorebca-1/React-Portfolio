@@ -1,0 +1,56 @@
+[
+  {
+    "title": "C Programming Basics",
+    "caption": "Completed a course covering programming concepts, operators, loops, arrays and functions at Simplilearn SkillUp.",
+    "palette": "alpine",
+    "seed": 11,
+    "date": "LinkedIn Post",
+    "href": "https://lnkd.in/p/d-gMM5ur",
+    "tags": ["C", "Programming", "Problem solving"]
+  },
+  {
+    "title": "DDTA Diploma",
+    "caption": "Completed a Diploma in Digital Techniques & Applications with practical computer knowledge.",
+    "palette": "dawn",
+    "seed": 22,
+    "date": "LinkedIn Post",
+    "href": "https://lnkd.in/p/dPGRsjhD",
+    "tags": ["DDTA", "Office", "Computer"]
+  },
+  {
+    "title": "MedBand X1",
+    "caption": "Shared my smart wearable healthcare concept integrating biosensors and emergency AI alerts.",
+    "palette": "dusk",
+    "seed": 33,
+    "date": "LinkedIn Post",
+    "href": "https://github.com/Kishorebca-1/Medband_X1",
+    "tags": ["IoT", "Healthcare", "AI"]
+  },
+  {
+    "title": "HTML & CSS",
+    "caption": "Learned HTML5, CSS3, Flexbox, Grid, responsive design and modern interface development.",
+    "palette": "mist",
+    "seed": 44,
+    "date": "LinkedIn Post",
+    "href": "https://www.linkedin.com/in/kishore-barman-05796a370",
+    "tags": ["HTML", "CSS", "Responsive design"]
+  },
+  {
+    "title": "Academic Excellence",
+    "caption": "Recognized at Inspiria Knowledge Campus for strong academic performance and continued learning.",
+    "palette": "dawn",
+    "seed": 55,
+    "date": "LinkedIn Post",
+    "href": "https://www.linkedin.com/in/kishore-barman-05796a370",
+    "tags": ["BCA", "Academic", "Excellence"]
+  },
+  {
+    "title": "Hackathon",
+    "caption": "Participated in collaborative coding competitions focused on developing innovative solutions.",
+    "palette": "alpine",
+    "seed": 66,
+    "date": "LinkedIn Post",
+    "href": "https://www.linkedin.com/in/kishore-barman-05796a370",
+    "tags": ["Hackathon", "Teamwork", "Innovation"]
+  }
+]

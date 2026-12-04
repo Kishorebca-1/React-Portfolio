@@ -1,0 +1,365 @@
+{
+  "cloudName": "w3hmkldn",
+  "certificates": [
+    {
+      "id": "communication-basic-communication-skills-2026",
+      "title": "Basic Communication Skills",
+      "issuer": "Communication",
+      "category": "General",
+      "year": "2026",
+      "publicId": "communication-basic-communication-skills-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327859/communication-basic-communication-skills-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "webdev-javascript-basic-hackerrank-2026",
+      "title": "Javascript Basic Hackerrank",
+      "issuer": "Webdev",
+      "category": "General",
+      "year": "2026",
+      "publicId": "webdev-javascript-basic-hackerrank-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327336/webdev-javascript-basic-hackerrank-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "backend-nodejs-basic-hackerrank-2026",
+      "title": "Nodejs Basic Hackerrank",
+      "issuer": "Backend",
+      "category": "General",
+      "year": "2026",
+      "publicId": "backend-nodejs-basic-hackerrank-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327329/backend-nodejs-basic-hackerrank-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "cloud-aws-for-beginners-2026",
+      "title": "Aws For Beginners",
+      "issuer": "Cloud",
+      "category": "General",
+      "year": "2026",
+      "publicId": "cloud-aws-for-beginners-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327329/cloud-aws-for-beginners-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "programming-data-structures-algorithms-2026",
+      "title": "Data Structures Algorithms",
+      "issuer": "Programming",
+      "category": "General",
+      "year": "2026",
+      "publicId": "programming-data-structures-algorithms-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327329/programming-data-structures-algorithms-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "webdev-react-fundamentals-2026",
+      "title": "React Fundamentals",
+      "issuer": "Webdev",
+      "category": "General",
+      "year": "2026",
+      "publicId": "webdev-react-fundamentals-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327328/webdev-react-fundamentals-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "webdev-javascript-for-beginners-2026",
+      "title": "Javascript For Beginners",
+      "issuer": "Webdev",
+      "category": "General",
+      "year": "2026",
+      "publicId": "webdev-javascript-for-beginners-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327328/webdev-javascript-for-beginners-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "webdev-html-css-basics-2026",
+      "title": "Html Css Basics",
+      "issuer": "Webdev",
+      "category": "General",
+      "year": "2026",
+      "publicId": "webdev-html-css-basics-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327327/webdev-html-css-basics-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "programming-python-developer-certification-2026",
+      "title": "Python Developer Certification",
+      "issuer": "Programming",
+      "category": "General",
+      "year": "2026",
+      "publicId": "programming-python-developer-certification-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327326/programming-python-developer-certification-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "programming-c-programming-basics-2025",
+      "title": "C Programming Basics",
+      "issuer": "Programming",
+      "category": "General",
+      "year": "2025",
+      "publicId": "programming-c-programming-basics-2025",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327325/programming-c-programming-basics-2025.jpg",
+      "type": "image"
+    },
+    {
+      "id": "programming-ai-assisted-coding-2026",
+      "title": "Ai Assisted Coding",
+      "issuer": "Programming",
+      "category": "General",
+      "year": "2026",
+      "publicId": "programming-ai-assisted-coding-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327325/programming-ai-assisted-coding-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "database-sql-basic-hackerrank-2026",
+      "title": "Sql Basic Hackerrank",
+      "issuer": "Database",
+      "category": "General",
+      "year": "2026",
+      "publicId": "database-sql-basic-hackerrank-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327325/database-sql-basic-hackerrank-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "participation-viksit-bharat-young-leaders-dialogue-quiz-2025",
+      "title": "Viksit Bharat Young Leaders Dialogue Quiz",
+      "issuer": "Participation",
+      "category": "General",
+      "year": "2025",
+      "publicId": "participation-viksit-bharat-young-leaders-dialogue-quiz-2025",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327325/participation-viksit-bharat-young-leaders-dialogue-quiz-2025.jpg",
+      "type": "image"
+    },
+    {
+      "id": "participation-apj-research-quest-2026",
+      "title": "Apj Research Quest",
+      "issuer": "Participation",
+      "category": "General",
+      "year": "2026",
+      "publicId": "participation-apj-research-quest-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327324/participation-apj-research-quest-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "participation-sardar-150-young-leaders-program-2026",
+      "title": "Sardar 150 Young Leaders Program",
+      "issuer": "Participation",
+      "category": "General",
+      "year": "2026",
+      "publicId": "participation-sardar-150-young-leaders-program-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327324/participation-sardar-150-young-leaders-program-2026.jpg",
+      "type": "image"
+    },
+    {
+      "id": "database-mongodb-basics-2026",
+      "title": "Mongodb Basics",
+      "issuer": "Database",
+      "category": "General",
+      "year": "2026",
+      "publicId": "database-mongodb-basics-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327322/database-mongodb-basics-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "backend-getting-started-with-nodejs-2026",
+      "title": "Getting Started With Nodejs",
+      "issuer": "Backend",
+      "category": "General",
+      "year": "2026",
+      "publicId": "backend-getting-started-with-nodejs-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327322/backend-getting-started-with-nodejs-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "it-digital-techniques-application-2024",
+      "title": "Digital Techniques Application",
+      "issuer": "It",
+      "category": "General",
+      "year": "2024",
+      "publicId": "it-digital-techniques-application-2024",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327322/it-digital-techniques-application-2024.jpg",
+      "type": "image"
+    },
+    {
+      "id": "health-arthritis-awareness-seminar-2025",
+      "title": "Arthritis Awareness Seminar",
+      "issuer": "Health",
+      "category": "General",
+      "year": "2025",
+      "publicId": "health-arthritis-awareness-seminar-2025",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327320/health-arthritis-awareness-seminar-2025.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "devops-getting-started-with-docker-2026",
+      "title": "Getting Started With Docker",
+      "issuer": "Devops",
+      "category": "General",
+      "year": "2026",
+      "publicId": "devops-getting-started-with-docker-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327315/devops-getting-started-with-docker-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "database-postgresql-course-2026",
+      "title": "Postgresql Course",
+      "issuer": "Database",
+      "category": "General",
+      "year": "2026",
+      "publicId": "database-postgresql-course-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327315/database-postgresql-course-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "database-mysql-sql-queries-2026",
+      "title": "Mysql Sql Queries",
+      "issuer": "Database",
+      "category": "General",
+      "year": "2026",
+      "publicId": "database-mysql-sql-queries-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327314/database-mysql-sql-queries-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "backend-fastapi-production-ready-rest-api-2026",
+      "title": "Fastapi Production Ready Rest Api",
+      "issuer": "Backend",
+      "category": "General",
+      "year": "2026",
+      "publicId": "backend-fastapi-production-ready-rest-api-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327314/backend-fastapi-production-ready-rest-api-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "ai-google-cloud-gen-ai-foundational-concepts-2026",
+      "title": "Google Cloud Gen Ai Foundational Concepts",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-gen-ai-foundational-concepts-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327314/ai-google-cloud-gen-ai-foundational-concepts-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-gen-ai-navigate-landscape-2026",
+      "title": "Google Cloud Gen Ai Navigate Landscape",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-gen-ai-navigate-landscape-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327314/ai-google-cloud-gen-ai-navigate-landscape-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-large-language-models-2026",
+      "title": "Google Cloud Large Language Models",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-large-language-models-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327313/ai-google-cloud-large-language-models-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-multi-agent-workflows-2026",
+      "title": "Google Cloud Multi Agent Workflows",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-multi-agent-workflows-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327313/ai-google-cloud-multi-agent-workflows-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "data-data-analyst-101-2026",
+      "title": "Data Analyst 101",
+      "issuer": "Data",
+      "category": "General",
+      "year": "2026",
+      "publicId": "data-data-analyst-101-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327313/data-data-analyst-101-2026.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "ai-google-cloud-introduction-to-generative-ai-2026",
+      "title": "Google Cloud Introduction To Generative Ai",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-introduction-to-generative-ai-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327312/ai-google-cloud-introduction-to-generative-ai-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-gemini-enterprise-application-2026",
+      "title": "Google Cloud Gemini Enterprise Application",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-gemini-enterprise-application-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327312/ai-google-cloud-gemini-enterprise-application-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "communication-basic-communication-skills-2025",
+      "title": "Basic Communication Skills",
+      "issuer": "Communication",
+      "category": "General",
+      "year": "2025",
+      "publicId": "communication-basic-communication-skills-2025",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327798/communication-basic-communication-skills-2025.pdf",
+      "type": "pdf"
+    },
+    {
+      "id": "ai-google-cloud-gen-ai-beyond-the-chatbot-2026",
+      "title": "Google Cloud Gen Ai Beyond The Chatbot",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-gen-ai-beyond-the-chatbot-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327311/ai-google-cloud-gen-ai-beyond-the-chatbot-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-gen-ai-apps-transform-work-2026",
+      "title": "Google Cloud Gen Ai Apps Transform Work",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-gen-ai-apps-transform-work-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327311/ai-google-cloud-gen-ai-apps-transform-work-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-applying-ai-principles-2026",
+      "title": "Google Cloud Applying Ai Principles",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-applying-ai-principles-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327311/ai-google-cloud-applying-ai-principles-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-google-cloud-gen-ai-agents-transform-organization-2026",
+      "title": "Google Cloud Gen Ai Agents Transform Organization",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-google-cloud-gen-ai-agents-transform-organization-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327311/ai-google-cloud-gen-ai-agents-transform-organization-2026.png",
+      "type": "image"
+    },
+    {
+      "id": "ai-foundations-ai-software-development-gitkraken-2026",
+      "title": "Foundations Ai Software Development Gitkraken",
+      "issuer": "Ai",
+      "category": "General",
+      "year": "2026",
+      "publicId": "ai-foundations-ai-software-development-gitkraken-2026",
+      "url": "https://res.cloudinary.com/w3hmkldn/image/upload/v1796327311/ai-foundations-ai-software-development-gitkraken-2026.pdf",
+      "type": "pdf"
+    }
+  ]
+}

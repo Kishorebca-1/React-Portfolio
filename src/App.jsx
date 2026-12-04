@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -9,6 +9,7 @@ import {
   BriefcaseBusiness,
   Check,
   Code2,
+  Download,
   Github,
   GraduationCap,
   Linkedin,
@@ -17,22 +18,23 @@ import {
   Menu,
   Send,
   Sparkles,
+  ArrowUp,
   X,
 } from "lucide-react";
 import { Button } from "./components/ui/button.jsx";
-import HomePage from "./components/HomePage.jsx";
+const HomePage = lazy(() => import("./components/HomePage.jsx"));
 import TumbleDeckShowcase from "./components/TumbleDeckShowcase.tsx";
 import GlassFolder from "./components/GlassFolder.tsx";
 import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
 import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
-import GlassCube from "./components/GlassCube.tsx";
+const GlassCube = lazy(() => import("./components/GlassCube.tsx"));
 import CertificatesSection from "./components/CertificatesSection.tsx";
 
 const profile = {
   name: "Kishore Barman",
   email: "kishore.barman.dev@gmail.com",
   github: "https://github.com/Kishorebca-1",
-  linkedin: "https://www.linkedin.com/in/kishore-barman-05796a370",
+  linkedin: "https://www.linkedin.com/in/kishore-barman-dev",
   location: "West Bengal, India",
 };
 const projects = [
@@ -189,6 +191,58 @@ const skills = [
     items: ["Communication", "Technical Research", "Problem Solving", "Debugging"],
   },
 ];
+const skillShowcaseGroups = [
+  {
+    title: "Code & workflow",
+    items: [
+      { name: "VS Code", logo: "vscode" },
+      { name: "Git", logo: "git" },
+      { name: "GitHub", logo: "github" },
+      { name: "Vite", logo: "vite" },
+    ],
+  },
+  {
+    title: "Deployment platforms",
+    items: [
+      { name: "Render", logo: "render" },
+      { name: "Vercel", logo: "vercel" },
+      { name: "Netlify", logo: "netlify" },
+      { name: "Railway", logo: "railway" },
+    ],
+  },
+  {
+    title: "Cloud & development",
+    items: [
+      { name: "Docker", logo: "docker" },
+      { name: "AWS", logo: "aws" },
+      { name: "Google Cloud", logo: "googlecloud" },
+      { name: "Gemini", logo: "gemini" },
+    ],
+  },
+  {
+    title: "API & backend tools",
+    items: [
+      { name: "Postman", logo: "postman" },
+      { name: "Supabase", logo: "supabase" },
+    ],
+  },
+  {
+    title: "AI & productivity tools",
+    items: [
+      { name: "Google Workspace", logo: "googleworkspace" },
+      { name: "ChatGPT", logo: "chatgpt" },
+      { name: "GitHub Copilot", logo: "githubcopilot" },
+      { name: "Perplexity", logo: "perplexity" },
+    ],
+  },
+  {
+    title: "Project services",
+    items: [
+      { name: "Cloudinary", logo: "cloudinary" },
+      { name: "EmailJS", icon: Mail },
+    ],
+  },
+];
 const education = [
   {
     years: "2025 — PRESENT",
@@ -285,6 +339,14 @@ const achievementStats = [
 function Header() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
   const links = [
     ["/", "Home"],
     ["/about", "About"],
@@ -311,10 +373,13 @@ function Header() {
         className="mobile-toggle"
         onClick={() => setOpen(!open)}
         aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="site-navigation"
       >
         {open ? <X /> : <Menu />}
       </button>
       <nav
+        id="site-navigation"
         aria-label="Main navigation"
         className={open ? "main-nav nav-open" : "main-nav"}
       >
@@ -351,18 +416,68 @@ function Header() {
   );
 }
 function Footer() {
+  const links = [
+    ["/", "Home"],
+    ["/about", "About"],
+    ["/skills", "Skills"],
+    ["/work", "Projects"],
+    ["/achievements", "Certificates"],
+    ["/contact", "Contact"],
+  ];
+  const scrollToTop = () => {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
+
   return (
     <footer className="footer">
-      <Link to="/" className="brand">
-        <span className="brand-mark">
-          <Code2 size={17} />
-        </span>
-        <span>
-          kishore<span className="brand-muted">.dev</span>
-        </span>
-      </Link>
-      <p>Designed with curiosity, built with care.</p>
-      <span className="mono">© {new Date().getFullYear()} KISHORE BARMAN</span>
+      <div className="footer-main">
+        <Link to="/" className="brand footer-brand" aria-label="Kishore Barman home">
+          <span className="brand-mark" aria-hidden="true">
+            <Code2 size={18} />
+          </span>
+          <span>
+            <b>Kishore</b><span className="brand-muted">.dev</span>
+          </span>
+        </Link>
+        <nav className="footer-nav" aria-label="Footer navigation">
+          {links.map(([to, label]) => (
+            <Link key={to} to={to}>{label}</Link>
+          ))}
+        </nav>
+        <div className="footer-actions">
+          <a
+            className="footer-resume-link"
+            href="/Kishore-Barman-Resume.pdf"
+            download
+          >
+            <Download size={15} /> Resume
+          </a>
+          <div className="footer-socials" role="group" aria-label="Contact and social links">
+            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+              <Github size={17} />
+            </a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <Linkedin size={17} />
+            </a>
+            <a href={`mailto:${profile.email}`} aria-label="Email">
+              <Mail size={17} />
+            </a>
+          </div>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <span className="mono">© {new Date().getFullYear()} KISHORE BARMAN</span>
+        <span className="footer-location"><MapPin size={14} /> {profile.location}</span>
+        <button type="button" className="footer-top-button" onClick={scrollToTop}>
+          Back to top <ArrowUp size={14} />
+        </button>
+      </div>
     </footer>
   );
 }
@@ -373,7 +488,7 @@ function Shell({ children }) {
     <>
       <Header />
       {home ? children : <main key={location.pathname}>{children}</main>}
-      {!home && <Footer />}
+      <Footer />
     </>
   );
 }
@@ -533,7 +648,7 @@ function About() {
         eyebrow="THE PERSON BEHIND THE CODE"
         title="Hello, I’m"
         accent="Kishore."
-        description="A computer applications student, a curious builder and a lifelong learner from West Bengal, India."
+        description="A BCA student and Full Stack Developer Intern building useful, AI-powered web experiences in West Bengal."
       />
       <section className="about-intro">
         <div className="about-image">
@@ -547,15 +662,23 @@ function About() {
             <span className="text-accent">question.</span>
           </h2>
           <p>
-            I’m Kishore Barman, a BCA student who enjoys understanding how
-            things work and making useful things for the web. I’m currently
-            building my foundations in Java, React and MySQL.
+            I’m Kishore Barman, a BCA student at Inspiria Knowledge Campus and
+            a Full Stack Developer Intern at Inspiria Education Services Pvt.
+            Ltd., working on-site in Siliguri. I’m building a personalized
+            wellness application with HTML, CSS, JavaScript, React, Node.js,
+            Express, and PostgreSQL. I use AI throughout my workflow to plan,
+            build, and refine useful, user-focused features.
           </p>
           <p>
-            My route into development is powered by small experiments, patient
-            problem solving, and a desire to keep improving. My goal is to grow
-            into a full stack developer and contribute to projects that make a
-            real difference.
+            I also serve as Project Owner, helping clarify requirements, plan
+            priorities, coordinate development across the team, and track
+            progress. Working on features like wellness check-ins, journaling,
+            habit tracking, and personalized follow-ups has taught me to connect
+            technical decisions with people’s needs. My certificates across
+            programming, web development, APIs, databases, cloud, generative AI,
+            and communication support my ongoing learning. I continue to grow
+            through my BCA studies, hands-on projects, and membership in
+            Inspiria Computing Club.
           </p>
           <div className="about-facts">
             <span>
@@ -568,7 +691,7 @@ function About() {
             </span>
             <span>
               <BriefcaseBusiness size={15} />
-              Open to internships
+              Full Stack Developer Intern · Sep 2026 — present
             </span>
           </div>
           <div className="hero-social">
@@ -926,24 +1049,42 @@ function Skills() {
           </div>
         </aside>
       </section>
-      <section className="tools-strip">
-        <Eyebrow index="01">TOOLS & TECHNOLOGIES</Eyebrow>
-        <div>
-          <span>VS Code</span>
-          <span>Git & GitHub</span>
-          <span>HTML & CSS</span>
-          <span>JavaScript</span>
-          <span>React</span>
-          <span>Python</span>
-          <span>Node.js</span>
-          <span>FastAPI</span>
-          <span>Docker</span>
-          <span>MySQL</span>
-          <span>PostgreSQL</span>
-          <span>MongoDB</span>
-          <span>AWS</span>
-          <span>Google Cloud</span>
-          <span>Java</span>
+      <section className="stack-showcase" aria-labelledby="stack-showcase-title">
+        <div className="stack-showcase-heading">
+          <div>
+            <Eyebrow index="01">TOOLS & PLATFORMS</Eyebrow>
+            <h2 id="stack-showcase-title">
+              Tools I work <span className="text-accent">with.</span>
+            </h2>
+            <p>Developer tools, deployment platforms, and services used across my projects and learning.</p>
+          </div>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            View LinkedIn <ArrowUpRight size={15} />
+          </a>
+        </div>
+        <div className="stack-groups">
+          {skillShowcaseGroups.map((group) => (
+            <section className="stack-group" key={group.title} aria-label={group.title}>
+              <h3>{group.title}</h3>
+              <div className="stack-logo-grid">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div className="stack-logo-card" key={item.name}>
+                      <span className="stack-logo-image" aria-hidden="true">
+                        {item.logo ? (
+                          <img src={`/images/tech-stack/${item.logo}.svg`} alt="" loading="lazy" />
+                        ) : (
+                          <Icon size={28} strokeWidth={1.8} />
+                        )}
+                      </span>
+                      <span>{item.name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
       </section>
       <ContactBanner />
@@ -1066,14 +1207,16 @@ function Contact() {
             zIndex: 9999,
           }}
         >
-          <GlassCube
-            palette="fire"
-            theme="auto"
-            cameraDistance={14.2}
-            interactive={false}
-            wheelZoom={false}
-            className="h-full w-full"
-          />
+          <Suspense fallback={<div className="glass-cube-loading" aria-label="Loading cube" />}>
+            <GlassCube
+              palette="fire"
+              theme="auto"
+              cameraDistance={14.2}
+              interactive={false}
+              wheelZoom={false}
+              className="h-full w-full"
+            />
+          </Suspense>
           <button
             type="button"
             onClick={() => setIntroDone(true)}
@@ -1243,7 +1386,11 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={<HomePage profile={profile} projects={projects} />}
+          element={
+            <Suspense fallback={<div className="route-loading" role="status">Loading portfolio…</div>}>
+              <HomePage profile={profile} projects={projects} />
+            </Suspense>
+          }
         />
         <Route path="/about" element={<About />} />
         <Route path="/work" element={<Work />} />

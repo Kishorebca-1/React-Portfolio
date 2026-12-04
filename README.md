@@ -9,6 +9,26 @@ npm install
 npm run dev
 ```
 
+## Production build
+
+```sh
+npm ci
+npm run build
+npm run preview
+```
+
+The deployable static site is generated in `dist/`. Vercel, Netlify, and Render
+route fallback files are included for the client-side pages (`/about`, `/skills`,
+`/work`, `/achievements`, and `/contact`). Netlify and Render use
+`npm ci && npm run build` and publish `dist/`; Vercel can detect the Vite build.
+
+## Local certificate sync
+
+`npm run sync:certs` reads `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+`CLOUDINARY_API_SECRET` from `.env.local`. Keep these private credentials out
+of browser-facing `VITE_` variables and out of source control. `.env.example`
+lists the expected variable names without credentials.
+
 ## Pages
 
 - `/` — Home and selected work

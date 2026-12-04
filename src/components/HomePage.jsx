@@ -5,10 +5,10 @@ import TumbleDeckShowcase from "./TumbleDeckShowcase.tsx";
 import "../home.css";
 
 const TYPED_ROLES = [
-  "Full Stack Developer.",
-  "BCA Student.",
-  "React & Java Builder.",
-  "Problem Solver.",
+  "AI-Powered Full-Stack Developer.",
+  "AI-Driven Web Developer.",
+  "AI-Assisted React Developer.",
+  "BCA Student & Builder.",
 ];
 
 function TypingRoles() {
@@ -162,20 +162,24 @@ export default function HomePage({ profile, projects = [] }) {
         navStatus={{ label: "BCA Student", detail: "Open to internships" }}
         name={{ first: "Kishore", last: "Barman" }}
         intro={{
-          roles: ["BCA student", "Web developer", "Curious builder"],
+          roles: [
+            "AI-Powered Full-Stack Developer",
+            "AI-Driven Web Developer",
+            "BCA Student & Builder",
+          ],
           headline: [
             "Building thoughtful",
             "web experiences,",
             "one idea at a time.",
           ],
           description:
-            "I’m Kishore, a computer applications student from West Bengal, India. I’m learning full stack development by turning small ideas into useful things for the web.",
+            "I’m an AI-Powered Full-Stack Developer who uses AI throughout my workflow to turn ideas into polished web experiences. I build with React, JavaScript, Node.js, and databases, combining modern development tools with AI to create useful, user-focused solutions.",
         }}
         portrait={{
           src: "/images/kishore-hero-transparent.png",
           width: 861,
           height: 861,
-          alt: "Kishore Barman, a BCA student and aspiring developer",
+          alt: "Kishore Barman, a BCA student and AI-powered full-stack developer",
         }}
         books={books}
         bookCard={{
@@ -219,9 +223,10 @@ export default function HomePage({ profile, projects = [] }) {
           </h2>
           <TypingRoles />
           <p className="home-profile-description">
-            A passionate BCA student from West Bengal with a love for building
-            digital experiences. Focused on Full Stack Development using Java,
-            React and MySQL.
+            I’m an AI-Powered Full-Stack Developer who uses AI throughout my
+            workflow to turn ideas into polished web experiences. I build with
+            React, JavaScript, Node.js, and databases, combining modern
+            development tools with AI to create useful, user-focused solutions.
           </p>
           <div className="home-profile-actions">
             <Link className="home-profile-primary" to="/work">

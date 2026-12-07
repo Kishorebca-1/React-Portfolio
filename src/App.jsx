@@ -86,8 +86,8 @@ const projects = [
     description:
       "A wearable emergency healthcare monitoring system capable of tracking vital signs and providing AI-powered health alerts.",
     tags: ["RF Monitor", "SpO₂", "AI Alerts", "Dashboard"],
-    url: "https://github.com/Kishorebca-1/Medband_X1",
-    github: "https://github.com/Kishorebca-1/Medband_X1",
+    url: "https://medband-dashboard.vercel.app/",
+    github: "https://github.com/Kishorebca-1/medband-dashboard",
     mark: "M1",
     accent: "amber",
     art: "med",
@@ -104,7 +104,7 @@ const projects = [
     description:
       "A modern responsive portfolio website built using HTML, CSS and JavaScript featuring smooth animations, project showcase and contact section.",
     tags: ["HTML5", "CSS3", "JavaScript"],
-    url: "https://kishoreforge.netlify.app/",
+    url: "https://kb2007portfolio.netlify.app/",
     github: "https://github.com/Kishorebca-1/Personal_Portfolio",
     mark: "KB",
     accent: "pink",
@@ -112,37 +112,39 @@ const projects = [
   },
   {
     n: "05",
-    name: "Inventory Management DB",
-    type: "Database design",
-    badge: "Database",
-    icon: "🗄️",
+    name: "MedZyra",
+    type: "Patient & doctor platform",
+    badge: "Healthcare App",
+    icon: "🩺",
     stars: "★★★★★",
     cardTone: "cyan",
     tint: "#26C6DA",
     description:
-      "A MySQL database project for managing products, suppliers, orders and stock with stored procedures, triggers and SQL queries.",
-    tags: ["MySQL", "SQL", "Stored Procedures", "Triggers"],
-    github: "https://github.com/Kishorebca-1",
-    mark: "DB",
+      "A patient and doctor web app with secure medical document uploads, OCR analysis, AI-assisted health interviews, and consultation workflows.",
+    tags: ["React 19", "Express", "Supabase", "AI / OCR"],
+    url: "https://medzyra-frontend.onrender.com",
+    github: "https://github.com/Kishorebca-1/MedZyra-Frontend",
+    mark: "MZ",
     accent: "blue",
-    art: "data",
+    art: "med",
   },
   {
     n: "06",
-    name: "Weather Info Page",
-    type: "Frontend experiment",
-    badge: "Web Dev",
-    icon: "🌤️",
-    stars: "★★★☆☆",
-    cardTone: "sky",
-    tint: "#29B6F6",
+    name: "React Portfolio",
+    type: "Personal portfolio website",
+    badge: "React · Vite",
+    icon: "💻",
+    stars: "★★★★★",
+    cardTone: "orange",
+    tint: "#FB8C00",
     description:
-      "A responsive weather information webpage with animated weather effects, modern layouts and clean user interface.",
-    tags: ["HTML5", "CSS3", "CSS Animation"],
-    github: "https://github.com/Kishorebca-1",
-    mark: "WX",
-    accent: "lime",
-    art: "weather",
+      "A responsive multi-page portfolio with animated project showcases, skills and tools, certificates, achievements, and a contact form.",
+    tags: ["React", "Vite", "React Router", "Motion"],
+    url: "https://react-portfolio-three-pied.vercel.app/",
+    github: "https://github.com/Kishorebca-1/React-Portfolio",
+    mark: "RP",
+    accent: "pink",
+    art: "web",
   },
 ];
 const skills = [
@@ -632,11 +634,14 @@ function showcaseCard(project) {
     pink: "#e6a8dc",
   };
   const accent = colors[project.accent] || colors.lime;
-  const title = project.name
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#151e2d"/><stop offset="1" stop-color="#080b12"/></linearGradient><radialGradient id="r"><stop stop-color="${accent}" stop-opacity=".34"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="680" fill="url(#g)"/><circle cx="900" cy="250" r="390" fill="url(#r)"/><g opacity=".1" stroke="#fff"><path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M100 0V680M200 0V680M300 0V680M400 0V680M500 0V680M600 0V680M700 0V680M800 0V680M900 0V680M1000 0V680M1100 0V680"/></g><text x="78" y="110" fill="${accent}" font-family="Arial,sans-serif" font-size="22" letter-spacing="5">KISHORE BARMAN · SELECTED WORK</text><text x="78" y="345" fill="#f0f2eb" font-family="Arial,sans-serif" font-size="76" font-weight="700">${title}</text><text x="82" y="405" fill="#a2a8a9" font-family="Arial,sans-serif" font-size="25">${project.type}</text><rect x="82" y="490" width="90" height="5" rx="2" fill="${accent}"/><text x="1080" y="570" text-anchor="end" fill="#c8fa5f" font-family="Arial,sans-serif" font-size="42" font-weight="700">${project.n}</text></svg>`;
+  const escapeSvgText = (value) =>
+    value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  const title = escapeSvgText(project.name);
+  const type = escapeSvgText(project.type);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#151e2d"/><stop offset="1" stop-color="#080b12"/></linearGradient><radialGradient id="r"><stop stop-color="${accent}" stop-opacity=".34"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="680" fill="url(#g)"/><circle cx="900" cy="250" r="390" fill="url(#r)"/><g opacity=".1" stroke="#fff"><path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M100 0V680M200 0V680M300 0V680M400 0V680M500 0V680M600 0V680M700 0V680M800 0V680M900 0V680M1000 0V680M1100 0V680"/></g><text x="78" y="110" fill="${accent}" font-family="Arial,sans-serif" font-size="22" letter-spacing="5">KISHORE BARMAN · SELECTED WORK</text><text x="78" y="345" fill="#f0f2eb" font-family="Arial,sans-serif" font-size="76" font-weight="700">${title}</text><text x="82" y="405" fill="#a2a8a9" font-family="Arial,sans-serif" font-size="25">${type}</text><rect x="82" y="490" width="90" height="5" rx="2" fill="${accent}"/><text x="1080" y="570" text-anchor="end" fill="#c8fa5f" font-family="Arial,sans-serif" font-size="42" font-weight="700">${project.n}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 

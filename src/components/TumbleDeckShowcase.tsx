@@ -90,8 +90,9 @@ export function cardPose(k: number, pos: number, depth: number): Pose {
   // index so the pile doesn't creep upward as the loop runs on.
   const lift = (k - Math.floor(pos) + 3) * 0.6;
   if (t >= 1) {
-    // On the floor. Only the two latest show.
-    return { angle: -90, z: 0, lift, opacity: t < 3 ? 1 : 0, flat: true };
+    // Hide the landed card so the deck doesn't leave an upside-down duplicate
+    // below the active preview.
+    return { angle: -90, z: 0, lift, opacity: 0, flat: true };
   }
   if (t > 0)
     return { angle: fallAngle(t), z: 0, lift, opacity: 1, flat: false };

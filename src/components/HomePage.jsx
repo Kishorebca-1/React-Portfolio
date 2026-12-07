@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Github, Linkedin } from "lucide-react";
 import EliasHero from "./EliasHero.tsx";
 import TumbleDeckShowcase from "./TumbleDeckShowcase.tsx";
+import CountUp from "./CountUp.jsx";
 import "../home.css";
 
 const TYPED_ROLES = [
@@ -242,23 +244,27 @@ export default function HomePage({ profile, projects = [] }) {
           </div>
           <div className="home-profile-socials">
             <a href={profile.github} target="_blank" rel="noreferrer">
-              <span aria-hidden="true">◉</span> GitHub ↗
+              <Github size={18} strokeWidth={2.1} aria-hidden="true" />
+              <span>GitHub</span>
+              <span className="home-profile-social-external" aria-hidden="true">↗</span>
             </a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              <span aria-hidden="true">in</span> LinkedIn ↗
+              <Linkedin size={18} strokeWidth={2.1} aria-hidden="true" />
+              <span>LinkedIn</span>
+              <span className="home-profile-social-external" aria-hidden="true">↗</span>
             </a>
           </div>
           <div className="home-profile-stats" aria-label="Portfolio summary">
             <article>
-              <strong>6+</strong>
+              <CountUp value="6" />
               <span>Projects Built</span>
             </article>
             <article>
-              <strong>4+</strong>
+              <CountUp value="36" />
               <span>Certificates</span>
             </article>
             <article>
-              <strong>6</strong>
+              <CountUp value="25+" />
               <span>Tech Skills</span>
             </article>
           </div>

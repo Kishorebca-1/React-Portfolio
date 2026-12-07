@@ -92,6 +92,95 @@ button {
   inset: 0;
   background: #c9c9cc;
 }
+.connect-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: #17141e;
+}
+.connect-intro-copy {
+  position: absolute;
+  z-index: 12;
+  width: min(300px, 25vw);
+  color: #f0f2eb;
+  text-shadow: 0 2px 18px rgba(8, 11, 18, 0.8);
+  pointer-events: none;
+}
+.connect-intro-copy-left {
+  top: 45%;
+  left: clamp(28px, 6vw, 118px);
+}
+.connect-intro-copy-right {
+  top: 43%;
+  right: clamp(28px, 8vw, 152px);
+}
+.connect-intro-kicker {
+  display: block;
+  color: var(--lime);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.connect-intro-copy p {
+  margin: 13px 0 0;
+  font-size: clamp(25px, 3vw, 42px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.065em;
+}
+.connect-intro-copy strong {
+  color: var(--lime);
+  font-weight: inherit;
+}
+.connect-intro-arrow {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.connect-intro-arrow path {
+  fill: none;
+  stroke: rgba(240, 242, 235, 0.82);
+  stroke-width: 0.14;
+  stroke-dasharray: 0.65 0.55;
+  animation: connect-arrow-flow 1.8s linear infinite;
+}
+.connect-intro-arrow marker path {
+  fill: var(--lime);
+  stroke: none;
+}
+@keyframes connect-arrow-flow {
+  to {
+    stroke-dashoffset: -2.4;
+  }
+}
+.connect-intro-continue {
+  position: absolute;
+  z-index: 20;
+  right: 24px;
+  bottom: 24px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(20, 22, 28, 0.78);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
+}
+.connect-intro-continue:hover {
+  transform: translateY(-2px);
+  border-color: var(--lime);
+  background: rgba(20, 22, 28, 0.92);
+}
 .site-header {
   height: 90px;
   padding: 0 clamp(24px, 4.8vw, 92px);
@@ -1482,6 +1571,18 @@ button {
   scroll-margin-top: 110px;
 }
 @media (max-width: 1000px) {
+  .connect-intro-copy {
+    width: min(260px, 27vw);
+  }
+  .connect-intro-copy p {
+    font-size: clamp(23px, 3.5vw, 34px);
+  }
+  .connect-intro-copy-left {
+    left: 28px;
+  }
+  .connect-intro-copy-right {
+    right: 28px;
+  }
   .site-header {
     height: 76px;
     padding-inline: 24px;
@@ -1523,6 +1624,34 @@ button {
   }
 }
 @media (max-width: 700px) {
+  .connect-intro-copy {
+    top: 82px;
+    width: calc(50% - 30px);
+  }
+  .connect-intro-copy-left {
+    left: 18px;
+  }
+  .connect-intro-copy-right {
+    right: 18px;
+    text-align: right;
+  }
+  .connect-intro-kicker {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+  .connect-intro-copy p {
+    margin-top: 7px;
+    font-size: clamp(16px, 4.7vw, 23px);
+    line-height: 1.12;
+  }
+  .connect-intro-arrow {
+    display: none;
+  }
+  .connect-intro-continue {
+    right: 16px;
+    bottom: 16px;
+    padding: 8px 13px;
+  }
   .site-header {
     height: 72px;
     padding-inline: 18px;

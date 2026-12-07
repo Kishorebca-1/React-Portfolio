@@ -29,6 +29,7 @@ import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
 import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
 const GlassCube = lazy(() => import("./components/GlassCube.tsx"));
 import CertificatesSection from "./components/CertificatesSection.tsx";
+import CountUp from "./components/CountUp.jsx";
 
 const profile = {
   name: "Kishore Barman",
@@ -332,10 +333,10 @@ const achievements = [
   },
 ];
 const achievementStats = [
-  { value: "4+", label: "Certificates", icon: Award },
-  { value: "6+", label: "Projects", icon: Code2 },
-  { value: "10+", label: "Technologies", icon: Sparkles },
-  { value: "3+", label: "Years Learning", icon: GraduationCap },
+  { value: "36", label: "Certificates", icon: Award },
+  { value: "6", label: "Projects", icon: Code2 },
+  { value: "25+", label: "Technologies", icon: Sparkles },
+  { value: "2+", label: "Years Learning", icon: GraduationCap },
 ];
 
 function Header() {
@@ -935,7 +936,7 @@ function Achievements() {
                 <Icon size={19} />
               </span>
               <span className="mono">0{index + 1} / SUMMARY</span>
-              <strong>{item.value}</strong>
+              <CountUp value={item.value} />
               <p>{item.label}</p>
             </article>
           );
@@ -1204,14 +1205,9 @@ function Contact() {
   };
   return (
     <div className="page-width inner-page contact-page">
-      {!introDone && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-          }}
-        >
+      {!introDone &&
+        createPortal(
+        <div className="connect-intro-overlay">
           <Suspense fallback={<div className="glass-cube-loading" aria-label="Loading cube" />}>
             <GlassCube
               palette="fire"
@@ -1222,28 +1218,52 @@ function Contact() {
               className="h-full w-full"
             />
           </Suspense>
+          <div className="connect-intro-copy connect-intro-copy-left">
+            <span className="connect-intro-kicker mono">01 / BRING AN IDEA</span>
+            <p>
+              Let’s solve<br />
+              a <strong>problem.</strong>
+            </p>
+          </div>
+          <div className="connect-intro-copy connect-intro-copy-right">
+            <span className="connect-intro-kicker mono">02 / START A CONVERSATION</span>
+            <p>
+              Let’s get<br />
+              <strong>connected.</strong>
+            </p>
+          </div>
+          <svg
+            className="connect-intro-arrow"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <marker
+                id="connect-intro-arrowhead"
+                markerWidth="5"
+                markerHeight="5"
+                refX="4"
+                refY="2.5"
+                orient="auto"
+              >
+                <path d="M0 0 L5 2.5 L0 5 Z" />
+              </marker>
+            </defs>
+            <path
+              d="M81 54 C82 67 91 72 92 90"
+              markerEnd="url(#connect-intro-arrowhead)"
+            />
+          </svg>
           <button
             type="button"
             onClick={() => setIntroDone(true)}
-            style={{
-              position: "absolute",
-              bottom: "24px",
-              right: "24px",
-              zIndex: 20,
-              padding: "8px 16px",
-              borderRadius: "999px",
-              border: "1px solid rgba(255,255,255,0.28)",
-              background: "rgba(20, 22, 28, 0.72)",
-              color: "#ffffff",
-              fontSize: "0.8rem",
-              fontWeight: 500,
-              cursor: "pointer",
-              backdropFilter: "blur(8px)",
-            }}
+            className="connect-intro-continue"
           >
             Continue to Connect →
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
       <PageHeading
         index="05"

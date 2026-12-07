@@ -64,7 +64,7 @@ export default function CertificatesSection() {
   const categories = useMemo(() => {
     const unique = Array.from(
       new Set(data.certificates.map((c) => c.category).filter(Boolean)),
-    );
+    ).sort((a, b) => a.localeCompare(b));
     return ["All", ...unique];
   }, [data.certificates]);
 
@@ -105,7 +105,7 @@ export default function CertificatesSection() {
           <span className="mono" style={{ fontSize: "0.75rem", opacity: 0.7 }}>
             CERTIFICATES &amp; CREDENTIALS
           </span>
-          <h2 style={{ margin: "4px 0 0", fontSize: "1.5rem" }}>
+          <h2 aria-live="polite" aria-atomic="true" style={{ margin: "4px 0 0", fontSize: "1.5rem" }}>
             Verified Certificates ({filtered.length})
           </h2>
         </div>
@@ -145,7 +145,7 @@ export default function CertificatesSection() {
       </div>
 
       <div
-        role="tablist"
+        role="group"
         aria-label="Filter certificates by category"
         style={{
           display: "flex",
@@ -160,8 +160,7 @@ export default function CertificatesSection() {
             <button
               key={cat}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => {
                 setCategory(cat);
                 setVisibleCount(PAGE_SIZE);

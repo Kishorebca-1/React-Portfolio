@@ -153,25 +153,33 @@ main.home-author-hero .ea-hero .ea-portrait {
 .home-profile-socials a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
   min-height: 58px;
   padding: 0 24px;
   border: 1px solid #ffffff20;
   border-radius: 999px;
   font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
   transition:
     color 0.2s,
     border-color 0.2s,
     background 0.2s;
 }
+.home-profile-socials a svg {
+  display: block;
+  flex: 0 0 18px;
+}
+.home-profile-socials a .home-profile-social-external {
+  margin-left: -4px;
+  font-size: 14px;
+  line-height: 1;
+}
 .home-profile-socials a:hover {
   border-color: #41e6a6;
   color: #41e6a6;
   background: #41e6a610;
-}
-.home-profile-socials a span {
-  font-weight: 800;
-  font-size: 18px;
 }
 .home-profile-stats {
   display: grid;

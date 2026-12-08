@@ -144,6 +144,21 @@ function projectPreview(project) {
 }
 
 export default function HomePage({ profile, projects = [] }) {
+  const [cloudPreviews, setCloudPreviews] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/previews")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && data?.previews) setCloudPreviews(data.previews);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="home-page">
       <EliasHero
@@ -280,10 +295,15 @@ export default function HomePage({ profile, projects = [] }) {
           </p>
         </div>
         <TumbleDeckShowcase
-          cards={projects.map((project) => ({
-            src: projectPreview(project),
-            alt: `${project.name}, ${project.type}`,
-          }))}
+          cards={projects.map((project) => {
+            const preview = project.previewKey
+              ? cloudPreviews[project.previewKey]?.[0]
+              : null;
+            return {
+              src: preview?.src || projectPreview(project),
+              alt: preview?.alt || `${project.name}, ${project.type}`,
+            };
+          })}
           height="100%"
           aspect={1.4}
           depth={2}

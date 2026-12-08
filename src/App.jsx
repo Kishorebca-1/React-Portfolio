@@ -42,6 +42,7 @@ const projects = [
   {
     n: "01",
     name: "Study Aura9999",
+    previewKey: "studyaura",
     type: "Learning platform",
     badge: "Web App",
     icon: "📖",
@@ -97,6 +98,7 @@ const projects = [
   {
     n: "04",
     name: "Personal Portfolio",
+    previewKey: "personal-portfolio",
     type: "Web development",
     badge: "Web Dev",
     icon: "💻",
@@ -878,10 +880,15 @@ function Work() {
           </p>
         </div>
         <TumbleDeckShowcase
-          cards={projects.map((project) => ({
-            src: showcaseCard(project),
-            alt: `Project artwork for ${project.name}`,
-          }))}
+          cards={projects.map((project) => {
+            const preview = project.previewKey
+              ? cloudPreviews[project.previewKey]?.[0]
+              : null;
+            return {
+              src: preview?.src || showcaseCard(project),
+              alt: preview?.alt || `Project artwork for ${project.name}`,
+            };
+          })}
           height="min(72svh, 700px)"
           aspect={1.78}
           scrollPerCard={420}

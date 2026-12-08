@@ -1,4 +1,11 @@
-const PROJECT_KEYS = ["inguide", "medzyra", "medband", "react-portfolio"];
+const PROJECT_KEYS = [
+  "inguide",
+  "medzyra",
+  "medband",
+  "react-portfolio",
+  "studyaura",
+  "personal-portfolio",
+];
 
 function previewProjectKey(publicId) {
   const filename = publicId.split("/").pop() || "";
@@ -7,16 +14,12 @@ function previewProjectKey(publicId) {
   );
 }
 
-export default async function handler(request, response) {
-  response.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
-  if (request.method !== "GET") {
-    response.setHeader("Allow", "GET");
-    return response.status(405).json({ error: "Method not allowed" });
-  }
-
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+export async function fetchProjectPreviews(env = process.env) {
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = env;
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
-    return response.status(503).json({ error: "Preview service is not configured" });
+    const error = new Error("Preview service is not configured");
+    error.statusCode = 503;
+    throw error;
   }
 
   try {
@@ -57,8 +60,28 @@ export default async function handler(request, response) {
       pages += 1;
     } while (cursor && pages < 10);
 
+    return previews;
+  } catch (error) {
+    if (error.statusCode) throw error;
+    throw new Error("Unable to fetch project previews");
+  }
+}
+
+export default async function handler(request, response) {
+  response.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  if (request.method !== "GET") {
+    response.setHeader("Allow", "GET");
+    return response.status(405).json({ error: "Method not allowed" });
+  }
+
+  try {
+    const previews = await fetchProjectPreviews();
     return response.status(200).json({ previews });
-  } catch {
-    return response.status(502).json({ error: "Unable to fetch project previews" });
+  } catch (error) {
+    const status = error.statusCode || 502;
+    const message = status === 503
+      ? "Preview service is not configured"
+      : "Unable to fetch project previews";
+    return response.status(status).json({ error: message });
   }
 }

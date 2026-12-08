@@ -78,6 +78,7 @@ const projects = [
   {
     n: "03",
     name: "MedBand X1",
+    previewKey: "medband",
     type: "Healthcare · IoT",
     badge: "IoT / AI",
     icon: "⌚",
@@ -114,6 +115,7 @@ const projects = [
   {
     n: "05",
     name: "MedZyra",
+    previewKey: "medzyra",
     type: "Patient & doctor platform",
     badge: "Healthcare App",
     icon: "🩺",
@@ -132,6 +134,7 @@ const projects = [
   {
     n: "06",
     name: "React Portfolio",
+    previewKey: "react-portfolio",
     type: "Personal portfolio website",
     badge: "React · Vite",
     icon: "💻",
@@ -146,6 +149,28 @@ const projects = [
     mark: "RP",
     accent: "pink",
     art: "web",
+  },
+  {
+    n: "07",
+    name: "INGuide Wellness Platform",
+    previewKey: "inguide",
+    type: "Personalized wellness platform",
+    badge: "Wellness App",
+    icon: "🌿",
+    stars: "★★★★★",
+    cardTone: "cyan",
+    tint: "#58d6a3",
+    description:
+      "A full-stack wellness app with personalized dashboards, mood check-ins, private journaling, daily priorities, guided activities, habit reminders, wellness resources, and progress tracking.",
+    tags: ["React 19", "Node.js", "Express", "PostgreSQL", "Supabase", "JWT", "Google OAuth"],
+    url: "https://wellness-client-pcah.onrender.com/",
+    github: "https://github.com/Krish629/Wellness-old",
+    previews: [ // Add screenshot paths as you upload them.
+      // { src: "/images/projects/inguide/dashboard.webp", alt: "INGuide dashboard", caption: "Personalized dashboard" },
+    ],
+    mark: "IG",
+    accent: "lime",
+    art: "med",
   },
 ];
 const skills = [
@@ -334,7 +359,7 @@ const achievements = [
 ];
 const achievementStats = [
   { value: "36", label: "Certificates", icon: Award },
-  { value: "6", label: "Projects", icon: Code2 },
+  { value: "7", label: "Projects", icon: Code2 },
   { value: "25+", label: "Technologies", icon: Sparkles },
   { value: "2+", label: "Years Learning", icon: GraduationCap },
 ];
@@ -778,7 +803,60 @@ function About() {
   );
 }
 
+function ProjectPreviewGallery({ project }) {
+  const source = project.previews?.length
+    ? project.previews
+    : [{
+        src: showcaseCard(project),
+        alt: `Project artwork for ${project.name}`,
+        caption: "Project cover",
+      }];
+  const previews = source.map((item) =>
+    typeof item === "string" ? { src: item, alt: `${project.name} preview` } : item,
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const active = previews[activeIndex];
+  const move = (direction) =>
+    setActiveIndex((current) => (current + direction + previews.length) % previews.length);
+
+  return (
+    <section className="pp-preview-gallery" aria-label={`${project.name} screenshots`}>
+      <img src={active.src} alt={active.alt || `${project.name} preview`} />
+      <div className="pp-preview-gallery-controls">
+        {previews.length > 1 ? (
+          <button type="button" onClick={() => move(-1)} aria-label="Previous preview">
+            ←
+          </button>
+        ) : <span />}
+        <div className="pp-preview-gallery-caption" aria-live="polite">
+          <span>{active.caption || active.alt || project.name}</span>
+          <small>{activeIndex + 1} / {previews.length}</small>
+        </div>
+        {previews.length > 1 ? (
+          <button type="button" onClick={() => move(1)} aria-label="Next preview">
+            →
+          </button>
+        ) : <span />}
+      </div>
+    </section>
+  );
+}
 function Work() {
+  const [cloudPreviews, setCloudPreviews] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/previews")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && data?.previews) setCloudPreviews(data.previews);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="page-width inner-page">
       <PageHeading
@@ -813,18 +891,26 @@ function Work() {
         />
       </section>
       <div className="work-filter-row">
-        <span className="mono">06 PROJECTS · CLICK ANY FOLDER TO INSPECT</span>
+        <span className="mono">07 PROJECTS · CLICK ANY FOLDER TO INSPECT</span>
         <span className="work-filter">
           <i /> PROJECT ARCHIVE
         </span>
       </div>
       <div className="project-folder-list">
-        {projects.map((p) => (
+        {projects.map((project) => {
+          const p = project.previewKey
+            ? {
+                ...project,
+                previews:
+                  cloudPreviews[project.previewKey] ?? project.previews,
+              }
+            : project;
+          return (
           <div className="project-folder-item" key={p.n}>
             <FrostedFolderLookbook
               title={p.name}
               subtitle={`${p.badge} · ${p.stars}`}
-              line={`PROJECT ${p.n} / 06`}
+              line={`PROJECT ${p.n} / 07`}
               footer="Click to open"
               wordmark={p.mark}
               tint={p.tint}
@@ -853,13 +939,15 @@ function Work() {
                   code: "Photo",
                   title: "Preview",
                   detail: p.type,
-                  image: showcaseCard(p),
+                  image: p.previews?.[0]?.src || p.previews?.[0] || showcaseCard(p),
                   alt: `Project preview for ${p.name}`,
+                  renderFullscreen: () => <ProjectPreviewGallery project={p} />,
                 },
               ]}
             />
           </div>
-        ))}
+          );
+        })}
       </div>
       <div className="github-callout">
         <div className="github-stamp">

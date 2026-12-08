@@ -139,7 +139,7 @@ function projectPreview(project) {
     );
   const title = escape(project.name);
   const type = escape(project.type);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#182131"/><stop offset="1" stop-color="#080d16"/></linearGradient><radialGradient id="glow"><stop stop-color="${accent}" stop-opacity=".36"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="900" height="760" fill="url(#bg)"/><circle cx="690" cy="310" r="330" fill="url(#glow)"/><path d="M0 120H900M0 240H900M0 360H900M0 480H900M0 600H900M150 0V760M300 0V760M450 0V760M600 0V760M750 0V760" stroke="#fff" stroke-opacity=".055"/><text x="54" y="94" fill="${accent}" font-family="monospace" font-size="18" letter-spacing="3">KISHORE BARMAN · SELECTED WORK</text><text x="54" y="395" fill="#f0f2eb" font-family="Arial,sans-serif" font-weight="700" font-size="58">${title}</text><text x="58" y="445" fill="#aeb8bd" font-family="Arial,sans-serif" font-size="23">${type}</text><rect x="58" y="502" width="62" height="4" fill="${accent}"/><text x="58" y="564" fill="#aeb8bd" font-family="monospace" font-size="17">PROJECT  0${escape(project.n)} / 06</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#182131"/><stop offset="1" stop-color="#080d16"/></linearGradient><radialGradient id="glow"><stop stop-color="${accent}" stop-opacity=".36"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="900" height="760" fill="url(#bg)"/><circle cx="690" cy="310" r="330" fill="url(#glow)"/><path d="M0 120H900M0 240H900M0 360H900M0 480H900M0 600H900M150 0V760M300 0V760M450 0V760M600 0V760M750 0V760" stroke="#fff" stroke-opacity=".055"/><text x="54" y="94" fill="${accent}" font-family="monospace" font-size="18" letter-spacing="3">KISHORE BARMAN · SELECTED WORK</text><text x="54" y="395" fill="#f0f2eb" font-family="Arial,sans-serif" font-weight="700" font-size="58">${title}</text><text x="58" y="445" fill="#aeb8bd" font-family="Arial,sans-serif" font-size="23">${type}</text><rect x="58" y="502" width="62" height="4" fill="${accent}"/><text x="58" y="564" fill="#aeb8bd" font-family="monospace" font-size="17">PROJECT  0${escape(project.n)} / 07</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
@@ -256,7 +256,7 @@ export default function HomePage({ profile, projects = [] }) {
           </div>
           <div className="home-profile-stats" aria-label="Portfolio summary">
             <article>
-              <CountUp value="6" />
+              <CountUp value="7" />
               <span>Projects Built</span>
             </article>
             <article>

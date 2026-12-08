@@ -2164,3 +2164,55 @@ button {
     letter-spacing: 0.06em;
   }
 }
+
+.pp-preview-gallery {
+  display: grid;
+  gap: 14px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid #242f47;
+  border-radius: 22px;
+  background: #0b111d;
+}
+.pp-preview-gallery > img {
+  display: block;
+  width: 100%;
+  max-height: min(62svh, 760px);
+  object-fit: contain;
+  border-radius: 14px;
+  background: #080d16;
+}
+.pp-preview-gallery-controls {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #f0f2eb;
+}
+.pp-preview-gallery-controls > button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid #35415a;
+  border-radius: 50%;
+  background: #111a2a;
+  color: #f0f2eb;
+  font-size: 20px;
+  cursor: pointer;
+}
+.pp-preview-gallery-controls > button:hover {
+  border-color: #58d64d;
+  color: #58d64d;
+}
+.pp-preview-gallery-caption {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.pp-preview-gallery-caption small {
+  color: #91a0b8;
+  font: 500 11px/1.4 var(--mono);
+}

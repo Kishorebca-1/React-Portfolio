@@ -1,0 +1,1 @@
+Add your INGuide screenshots to this folder, then list each file in the `previews` array for INGuide in `src/App.jsx`. Use entries like `{ src: "/images/projects/inguide/dashboard.webp", alt: "INGuide dashboard", caption: "Personalized dashboard" }`. Add as many entries as you want; the preview gallery will let visitors browse them.

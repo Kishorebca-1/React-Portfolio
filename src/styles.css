@@ -299,17 +299,6 @@ button {
   border-color: var(--lime);
   color: var(--lime);
 }
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--lime);
-  font-weight: 700;
-  font-size: 12px;
-}
-.text-link:hover {
-  gap: 12px;
-}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -330,12 +319,14 @@ button {
   padding-top: 84px;
   padding-bottom: 110px;
 }
+.single-page-portfolio [id] {
+  scroll-margin-top: 110px;
+}
 .page-heading {
   max-width: 800px;
   margin-bottom: 56px;
 }
-.page-heading h1,
-.not-found h1 {
+.page-heading h1 {
   font-size: clamp(48px, 7vw, 84px);
   letter-spacing: -0.085em;
   line-height: 1.04;
@@ -1561,12 +1552,6 @@ button {
   outline: 2px solid var(--lime);
   outline-offset: 4px;
 }
-.not-found {
-  padding: 95px 0 135px;
-}
-.not-found h1 {
-  font-size: 60px;
-}
 .recognition-section {
   scroll-margin-top: 110px;
 }
@@ -1880,12 +1865,6 @@ button {
   .contact-info-card,
   .contact-location {
     padding: 21px;
-  }
-  .not-found {
-    padding: 70px 0 100px;
-  }
-  .not-found h1 {
-    font-size: 45px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

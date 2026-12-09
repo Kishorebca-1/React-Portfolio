@@ -1,6 +1,7 @@
 # Kishore Barman · Portfolio
 
-Responsive, multi-page React portfolio built with Vite and React Router.
+Responsive, single-page React portfolio built with React and Vite. Sections are
+linked with in-page anchors from the navigation and footer.
 
 ## Run locally
 
@@ -17,10 +18,9 @@ npm run build
 npm run preview
 ```
 
-The deployable static site is generated in `dist/`. Vercel, Netlify, and Render
-route fallback files are included for the client-side pages (`/about`, `/skills`,
-`/work`, `/achievements`, and `/contact`). Netlify and Render use
-`npm ci && npm run build` and publish `dist/`; Vercel can detect the Vite build.
+The deployable static site is generated in `dist/`. Vercel can detect the Vite
+build automatically. Netlify and Render use `npm ci && npm run build` and
+publish `dist/`.
 
 ## Local certificate sync
 
@@ -29,12 +29,13 @@ route fallback files are included for the client-side pages (`/about`, `/skills`
 of browser-facing `VITE_` variables and out of source control. `.env.example`
 lists the expected variable names without credentials.
 
-## Pages
+## Sections
 
-- `/` — Home and selected work
-- `/about` — Bio, education, and recognitions
-- `/work` — Project gallery
-- `/skills` — Skills and tools
-- `/contact` — Email and social links
+- `#top` — Home
+- `#about` — About and education
+- `#skills` — Skills and tools
+- `#projects` — Project gallery
+- `#certificates` — Certificates and recognitions
+- `#contact` — Contact form and social links
 
 The interactive shimmer call to action is adapted from Klyv Shimmer Button by Klyv-UI, found via 21st.dev, under its MIT license.

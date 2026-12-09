@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Github, Linkedin } from "lucide-react";
 import EliasHero from "./EliasHero.tsx";
-import TumbleDeckShowcase from "./TumbleDeckShowcase.tsx";
 import CountUp from "./CountUp.jsx";
 import "../home.css";
 
@@ -73,14 +71,14 @@ function TypingRoles() {
 const books = [
   {
     label: "A learning platform",
-    title: "Study Aura9999",
+    title: "StudyAura",
     coverLines: ["Study", "Aura", "for all"],
-    topics: ["Education", "Web app", "Supabase"],
+    topics: ["Lovable", "Supabase", "ElevenLabs"],
     art: "sunrise",
     colors: { cover: "#d9ecc6", type: "#10150b", spine: "#c8fa5f" },
     chapter: "Project 01",
     chapterTitle: "Learning, made inviting",
-    text: "An interactive learning space for students to explore notes, practice questions, and build consistent study habits.",
+    text: "A learning platform built with Lovable and Supabase, with ElevenLabs tools supporting its interactive learning experience.",
   },
   {
     label: "A C programming project",
@@ -108,74 +106,33 @@ const books = [
     label: "A home for the work",
     title: "Personal Portfolio",
     coverLines: ["Making", "ideas work", "on screen"],
-    topics: ["React", "Responsive", "Design"],
+    topics: ["HTML", "CSS", "JavaScript", "EmailJS"],
     art: "days",
     colors: { cover: "#eddaeb", type: "#1b131d", spine: "#d8a2ce" },
     chapter: "Project 04",
     chapterTitle: "A home for the work",
-    text: "A multi-page portfolio bringing together projects, ideas, skills, and the story behind my path into development.",
+    text: "A responsive website built with HTML, CSS, and JavaScript to present my work, with EmailJS supporting its contact form.",
   },
 ];
 
-function projectPreview(project) {
-  const colors = {
-    lime: "#58d64d",
-    blue: "#64bdff",
-    amber: "#ffc83d",
-    pink: "#e6a8dc",
-  };
-  const accent = colors[project.accent] || colors.lime;
-  const escape = (value) =>
-    String(value).replace(
-      /[&<>"']/g,
-      (char) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&apos;",
-        })[char],
-    );
-  const title = escape(project.name);
-  const type = escape(project.type);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#182131"/><stop offset="1" stop-color="#080d16"/></linearGradient><radialGradient id="glow"><stop stop-color="${accent}" stop-opacity=".36"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="900" height="760" fill="url(#bg)"/><circle cx="690" cy="310" r="330" fill="url(#glow)"/><path d="M0 120H900M0 240H900M0 360H900M0 480H900M0 600H900M150 0V760M300 0V760M450 0V760M600 0V760M750 0V760" stroke="#fff" stroke-opacity=".055"/><text x="54" y="94" fill="${accent}" font-family="monospace" font-size="18" letter-spacing="3">KISHORE BARMAN · SELECTED WORK</text><text x="54" y="395" fill="#f0f2eb" font-family="Arial,sans-serif" font-weight="700" font-size="58">${title}</text><text x="58" y="445" fill="#aeb8bd" font-family="Arial,sans-serif" font-size="23">${type}</text><rect x="58" y="502" width="62" height="4" fill="${accent}"/><text x="58" y="564" fill="#aeb8bd" font-family="monospace" font-size="17">PROJECT  0${escape(project.n)} / 07</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-export default function HomePage({ profile, projects = [] }) {
-  const [cloudPreviews, setCloudPreviews] = useState({});
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/previews")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (active && data?.previews) setCloudPreviews(data.previews);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
+export default function HomePage({ profile }) {
   return (
     <div className="home-page">
       <EliasHero
         className="home-author-hero"
         motion={{ delays: { portrait: 1.75 } }}
-        brand={{ name: "Kishore Barman", href: "/" }}
+        brand={{ name: "Kishore Barman", href: "#top" }}
         navLinks={{
           left: [
-            { label: "Home", href: "/", active: true },
-            { label: "About", href: "/about" },
+            { label: "Home", href: "#top", active: true },
+            { label: "About", href: "#about" },
           ],
           right: [
-            { label: "Projects", href: "/work" },
-            { label: "Hobbies", href: "/about#hobbies" },
+            { label: "Projects", href: "#projects" },
+            { label: "Hobbies", href: "#hobbies" },
           ],
         }}
-        navCta={{ label: "Contact", href: "/contact" }}
+        navCta={{ label: "Contact", href: "#contact" }}
         navStatus={{ label: "BCA Student", detail: "Open to internships" }}
         name={{ first: "Kishore", last: "Barman" }}
         intro={{
@@ -200,7 +157,7 @@ export default function HomePage({ profile, projects = [] }) {
         }}
         books={books}
         bookCard={{
-          href: "/work",
+          href: "#projects",
           open: "Explore project",
           close: "Close and show the next project",
           folio: "01",
@@ -246,9 +203,9 @@ export default function HomePage({ profile, projects = [] }) {
             development tools with AI to create useful, user-focused solutions.
           </p>
           <div className="home-profile-actions">
-            <Link className="home-profile-primary" to="/work">
+            <a className="home-profile-primary" href="#projects">
               ↗ <span>View Projects</span>
-            </Link>
+            </a>
             <a
               className="home-profile-secondary"
               href="/Kishore-Barman-Resume.pdf"
@@ -284,38 +241,6 @@ export default function HomePage({ profile, projects = [] }) {
             </article>
           </div>
         </div>
-      </section>
-      <section className="home-project-showcase" aria-label="Featured projects">
-        <div className="home-project-showcase-heading">
-          <span>
-            SELECTED WORK <i /> 2024 — 2026
-          </span>
-          <p>
-            Ideas made <b>real.</b>
-          </p>
-        </div>
-        <TumbleDeckShowcase
-          cards={projects.map((project) => {
-            const preview = project.previewKey
-              ? cloudPreviews[project.previewKey]?.[0]
-              : null;
-            return {
-              src: preview?.src || projectPreview(project),
-              alt: preview?.alt || `${project.name}, ${project.type}`,
-            };
-          })}
-          height="100%"
-          aspect={1.4}
-          depth={2}
-          background="transparent"
-          fullScreen
-          autoplay
-          autoplayInterval={4200}
-          ariaLabel="Full screen animated project showcase. Drag, click, or use arrow keys to browse."
-        />
-        <span className="home-project-showcase-hint">
-          DRAG OR USE ARROW KEYS TO EXPLORE
-        </span>
       </section>
     </div>
   );

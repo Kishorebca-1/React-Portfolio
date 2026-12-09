@@ -1,8 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
 import {
-  ArrowLeft,
   ArrowUpRight,
   AtSign,
   Award,
@@ -32,16 +30,30 @@ import CertificatesSection from "./components/CertificatesSection.tsx";
 import CountUp from "./components/CountUp.jsx";
 
 const profile = {
-  name: "Kishore Barman",
   email: "kishore.barman.dev@gmail.com",
   github: "https://github.com/Kishorebca-1",
   linkedin: "https://www.linkedin.com/in/kishore-barman-dev",
   location: "West Bengal, India",
 };
+const openContactIntro = () => {
+  window.dispatchEvent(new Event("portfolio:open-contact-intro"));
+};
+const scrollToSection = (target, { showContactIntro = false } = {}) => {
+  if (showContactIntro) openContactIntro();
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  window.setTimeout(() => {
+    document.querySelector(target)?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, 80);
+};
 const projects = [
   {
     n: "01",
-    name: "Study Aura9999",
+    name: "StudyAura",
     previewKey: "studyaura",
     type: "Learning platform",
     badge: "Web App",
@@ -50,8 +62,8 @@ const projects = [
     cardTone: "yellow",
     tint: "#FFD54F",
     description:
-      "An interactive online learning platform where students can access notes, practice questions and improve their learning experience with a modern interface.",
-    tags: ["HTML5", "CSS3", "JavaScript", "Supabase"],
+      "An AI-supported learning platform built with Lovable and Supabase, with ElevenLabs tools supporting its interactive learning experience.",
+    tags: ["Lovable", "Supabase", "ElevenLabs"],
     url: "https://studyaura9999.lovable.app/",
     github: "https://github.com/Kishorebca-1",
     mark: "SA",
@@ -106,8 +118,8 @@ const projects = [
     cardTone: "orange",
     tint: "#FB8C00",
     description:
-      "A modern responsive portfolio website built using HTML, CSS and JavaScript featuring smooth animations, project showcase and contact section.",
-    tags: ["HTML5", "CSS3", "JavaScript"],
+      "A responsive portfolio website built with HTML, CSS, and JavaScript, with EmailJS powering its contact form.",
+    tags: ["HTML5", "CSS3", "JavaScript", "EmailJS"],
     url: "https://kb2007portfolio.netlify.app/",
     github: "https://github.com/Kishorebca-1/Personal_Portfolio",
     mark: "KB",
@@ -144,8 +156,8 @@ const projects = [
     cardTone: "orange",
     tint: "#FB8C00",
     description:
-      "A responsive multi-page portfolio with animated project showcases, skills and tools, certificates, achievements, and a contact form.",
-    tags: ["React", "Vite", "React Router", "Motion"],
+      "A single-page React portfolio bringing together an animated introduction, project previews, skills, certificates, and contact details.",
+    tags: ["React", "Vite", "TypeScript", "Motion"],
     url: "https://react-portfolio-three-pied.vercel.app/",
     github: "https://github.com/Kishorebca-1/React-Portfolio",
     mark: "RP",
@@ -368,7 +380,12 @@ const achievementStats = [
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const location = useLocation();
+  const [activeHash, setActiveHash] = useState(() => window.location.hash || "#top");
+  useEffect(() => {
+    const updateActiveHash = () => setActiveHash(window.location.hash || "#top");
+    window.addEventListener("hashchange", updateActiveHash);
+    return () => window.removeEventListener("hashchange", updateActiveHash);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event) => {
@@ -378,17 +395,17 @@ function Header() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open]);
   const links = [
-    ["/", "Home"],
-    ["/about", "About"],
-    ["/skills", "Skills"],
-    ["/work", "Projects"],
-    ["/achievements", "Achievements"],
-    ["/contact", "Contact"],
+    ["#top", "Home"],
+    ["#about", "About"],
+    ["#skills", "Skills"],
+    ["#projects", "Projects"],
+    ["#certificates", "Certificates"],
+    ["#contact", "Contact"],
   ];
   return (
     <header className="site-header">
-      <Link
-        to="/"
+      <a
+        href="#top"
         className="brand"
         onClick={() => setOpen(false)}
         aria-label="Kishore Barman home"
@@ -398,7 +415,7 @@ function Header() {
           <b>Kishore</b>
           <span className="brand-muted">.dev</span>
         </span>
-      </Link>
+      </a>
       <button
         className="mobile-toggle"
         onClick={() => setOpen(!open)}
@@ -414,45 +431,45 @@ function Header() {
         className={open ? "main-nav nav-open" : "main-nav"}
       >
         {links.map(([to, label]) => {
-          const path = to.split("#")[0];
-          const active =
-            location.pathname === path &&
-            (to.includes("#") ? location.hash === to.slice(path.length) : true);
+          const active = activeHash === to;
           return (
-            <Link
+            <a
               key={to}
-              to={to}
-              onClick={() => setOpen(false)}
+              href={to}
+              onClick={() => {
+                setOpen(false);
+                scrollToSection(to, { showContactIntro: to === "#contact" });
+              }}
               className={`nav-link ${active ? "active" : ""}`}
             >
               {label}
-            </Link>
+            </a>
           );
         })}
         <span className="nav-mobile-cta">
-          <Link to="/contact" onClick={() => setOpen(false)}>
+          <a href="#contact" onClick={() => { setOpen(false); scrollToSection("#contact", { showContactIntro: true }); }}>
             Hire Me <ArrowUpRight size={15} />
-          </Link>
+          </a>
         </span>
       </nav>
-      <Link className="header-cta" to="/contact">
+      <a className="header-cta" href="#contact" onClick={() => scrollToSection("#contact", { showContactIntro: true })}>
         Hire Me <ArrowUpRight size={16} />
-      </Link>
+      </a>
       <span
         className="route-progress"
-        key={location.pathname + location.hash}
+        key={activeHash}
       />
     </header>
   );
 }
 function Footer() {
   const links = [
-    ["/", "Home"],
-    ["/about", "About"],
-    ["/skills", "Skills"],
-    ["/work", "Projects"],
-    ["/achievements", "Certificates"],
-    ["/contact", "Contact"],
+    ["#top", "Home"],
+    ["#about", "About"],
+    ["#skills", "Skills"],
+    ["#projects", "Projects"],
+    ["#certificates", "Certificates"],
+    ["#contact", "Contact"],
   ];
   const scrollToTop = () => {
     const reducedMotion = window.matchMedia(
@@ -467,17 +484,17 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="footer-main">
-        <Link to="/" className="brand footer-brand" aria-label="Kishore Barman home">
+        <a href="#top" className="brand footer-brand" aria-label="Kishore Barman home">
           <span className="brand-mark" aria-hidden="true">
             <Code2 size={18} />
           </span>
           <span>
             <b>Kishore</b><span className="brand-muted">.dev</span>
           </span>
-        </Link>
+        </a>
         <nav className="footer-nav" aria-label="Footer navigation">
           {links.map(([to, label]) => (
-            <Link key={to} to={to}>{label}</Link>
+            <a key={to} href={to} onClick={() => scrollToSection(to, { showContactIntro: to === "#contact" })}>{label}</a>
           ))}
         </nav>
         <div className="footer-actions">
@@ -512,12 +529,10 @@ function Footer() {
   );
 }
 function Shell({ children }) {
-  const location = useLocation();
-  const home = location.pathname === "/";
   return (
     <>
       <Header />
-      {home ? children : <main key={location.pathname}>{children}</main>}
+      {children}
       <Footer />
     </>
   );
@@ -541,24 +556,6 @@ function PageHeading({ eyebrow, index, title, accent, description }) {
     </div>
   );
 }
-function ArrowLink({ to, children, ...props }) {
-  const isExternal = to?.startsWith("http");
-  const Tag = isExternal ? "a" : Link;
-  return (
-    <Tag
-      to={isExternal ? undefined : to}
-      href={isExternal ? to : undefined}
-      target={isExternal ? "_blank" : undefined}
-      rel={isExternal ? "noreferrer" : undefined}
-      className="text-link"
-      {...props}
-    >
-      {children}
-      <ArrowUpRight size={16} />
-    </Tag>
-  );
-}
-
 function ProjectCard({ project, compact = false }) {
   const liveHref = project.url || project.github || profile.github;
   const repoHref = project.github || project.url || profile.github;
@@ -675,7 +672,7 @@ function showcaseCard(project) {
 
 function About() {
   return (
-    <div className="page-width inner-page">
+    <div id="about" className="page-width inner-page">
       <PageHeading
         index="01"
         eyebrow="THE PERSON BEHIND THE CODE"
@@ -797,7 +794,7 @@ function About() {
           ]}
           tagline="Reading · fitness · coffee · coding · problem solving · gaming · travelling"
           ctaLabel="Say hello"
-          ctaHref="/contact"
+          ctaHref="#contact"
           autoplay
         />
       </section>
@@ -860,7 +857,7 @@ function Work() {
   }, []);
 
   return (
-    <div className="page-width inner-page">
+    <div id="projects" className="page-width inner-page">
       <PageHeading
         index="02"
         eyebrow="A COLLECTION OF BUILDS & EXPERIMENTS"
@@ -1014,7 +1011,7 @@ function Achievements() {
   }, [selectedPost]);
 
   return (
-    <div className="page-width inner-page achievements-page">
+    <div id="certificates" className="page-width inner-page achievements-page">
       <PageHeading
         index="04"
         eyebrow="MILESTONES & LINKEDIN POSTS"
@@ -1105,7 +1102,7 @@ function Achievements() {
 function Skills() {
   const art = ["verdant", "glacier", "dusk", "aurora", "verdant", "glacier"];
   return (
-    <div className="page-width inner-page">
+    <div id="skills" className="page-width inner-page">
       <PageHeading
         index="03"
         eyebrow="SKILLS & AREAS OF FOCUS"
@@ -1214,9 +1211,9 @@ function ContactBanner() {
           about building for the web.
         </p>
         <Button asChild>
-          <Link to="/contact">
+          <a href="#contact" onClick={() => scrollToSection("#contact", { showContactIntro: true })}>
             Start a conversation <ArrowUpRight size={16} />
-          </Link>
+          </a>
         </Button>
       </div>
       <div className="contact-banner-foot mono">
@@ -1228,7 +1225,7 @@ function ContactBanner() {
 }
 
 function Contact() {
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(true);
   const [status, setStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [sending, setSending] = useState(false);
@@ -1238,6 +1235,37 @@ function Contact() {
     subject: "",
     message: "",
   });
+  useEffect(() => {
+    const showIntro = () => setIntroDone(false);
+    const showIntroForContactHash = () => {
+      if (window.location.hash === "#contact") showIntro();
+    };
+    window.addEventListener("portfolio:open-contact-intro", showIntro);
+    window.addEventListener("hashchange", showIntroForContactHash);
+    showIntroForContactHash();
+    const section = document.getElementById("contact");
+    if (!section || !("IntersectionObserver" in window)) {
+      return () => {
+        window.removeEventListener("portfolio:open-contact-intro", showIntro);
+        window.removeEventListener("hashchange", showIntroForContactHash);
+      };
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIntroDone(false);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(section);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("portfolio:open-contact-intro", showIntro);
+      window.removeEventListener("hashchange", showIntroForContactHash);
+    };
+  }, []);
   const update = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     if (errorMsg) setErrorMsg("");
@@ -1299,7 +1327,7 @@ function Contact() {
     }
   };
   return (
-    <div className="page-width inner-page contact-page">
+    <div id="contact" className="page-width inner-page contact-page">
       {!introDone &&
         createPortal(
         <div className="connect-intro-overlay">
@@ -1483,42 +1511,19 @@ function Contact() {
   );
 }
 
-function NotFound() {
-  return (
-    <div className="page-width not-found">
-      <span className="mono">404 / PAGE NOT FOUND</span>
-      <h1>
-        Looks like a<br />
-        <span className="text-accent">missing semicolon.</span>
-      </h1>
-      <Button asChild>
-        <Link to="/">
-          Back to home <ArrowLeft size={15} />
-        </Link>
-      </Button>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <Shell>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Suspense fallback={<div className="route-loading" role="status">Loading portfolio…</div>}>
-              <HomePage profile={profile} projects={projects} />
-            </Suspense>
-          }
-        />
-        <Route path="/about" element={<About />} />
-        <Route path="/work" element={<Work />} />
-        <Route path="/skills" element={<Skills />} />
-        <Route path="/achievements" element={<Achievements />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <main className="single-page-portfolio">
+        <Suspense fallback={<div className="route-loading" role="status">Loading portfolio…</div>}>
+          <HomePage profile={profile} />
+        </Suspense>
+        <About />
+        <Skills />
+        <Work />
+        <Achievements />
+        <Contact />
+      </main>
     </Shell>
   );
 }

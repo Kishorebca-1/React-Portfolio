@@ -25,7 +25,7 @@ import TumbleDeckShowcase from "./components/TumbleDeckShowcase.tsx";
 import GlassFolder from "./components/GlassFolder.tsx";
 import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
 import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
-const GlassCube = lazy(() => import("./components/GlassCube.tsx"));
+import { PaperPlane } from "./components/ui/paper-plane.tsx";
 import CertificatesSection from "./components/CertificatesSection.tsx";
 import CountUp from "./components/CountUp.jsx";
 
@@ -1225,169 +1225,32 @@ function ContactBanner() {
 }
 
 function Contact() {
-  const [introDone, setIntroDone] = useState(true);
-  const [status, setStatus] = useState(null);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [sending, setSending] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-  useEffect(() => {
-    const showIntro = () => setIntroDone(false);
-    const showIntroForContactHash = () => {
-      if (window.location.hash === "#contact") showIntro();
-    };
-    window.addEventListener("portfolio:open-contact-intro", showIntro);
-    window.addEventListener("hashchange", showIntroForContactHash);
-    showIntroForContactHash();
-    const section = document.getElementById("contact");
-    if (!section || !("IntersectionObserver" in window)) {
-      return () => {
-        window.removeEventListener("portfolio:open-contact-intro", showIntro);
-        window.removeEventListener("hashchange", showIntroForContactHash);
-      };
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIntroDone(false);
-          observer.disconnect();
-        }
+  const handleSendMessage = async ({ name, email, message }) => {
+    const response = await fetch(
+      "https://api.emailjs.com/api/v1.0/email/send",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_id: "service_wkka0hd",
+          template_id: "template_atk5sep",
+          user_id: "HZSa1DLJrshermGDI",
+          template_params: {
+            name: name.trim(),
+            email: email.trim(),
+            subject: "Portfolio Contact",
+            message: message.trim(),
+          },
+        }),
       },
-      { threshold: 0.12 },
     );
-    observer.observe(section);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("portfolio:open-contact-intro", showIntro);
-      window.removeEventListener("hashchange", showIntroForContactHash);
-    };
-  }, []);
-  const update = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    if (errorMsg) setErrorMsg("");
-    if (status) setStatus(null);
-  };
-  const submit = async (e) => {
-    e.preventDefault();
-    const name = form.name.trim();
-    const email = form.email.trim();
-    const subject = form.subject.trim();
-    const message = form.message.trim();
-
-    if (!name) {
-      setErrorMsg("Please enter your name.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setErrorMsg("Please enter a valid email address.");
-      return;
-    }
-    if (!subject) {
-      setErrorMsg("Please enter a subject.");
-      return;
-    }
-    if (message.length < 20) {
-      setErrorMsg("Message should be at least 20 characters.");
-      return;
-    }
-
-    setSending(true);
-    setErrorMsg("");
-    setStatus(null);
-
-    try {
-      const response = await fetch(
-        "https://api.emailjs.com/api/v1.0/email/send",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service_id: "service_wkka0hd",
-            template_id: "template_atk5sep",
-            user_id: "HZSa1DLJrshermGDI",
-            template_params: { name, email, subject, message },
-          }),
-        },
-      );
-      if (!response.ok) {
-        throw new Error(`EmailJS responded with ${response.status}`);
-      }
-      setStatus("sent");
-      setForm({ name: "", email: "", subject: "", message: "" });
-    } catch (err) {
-      console.error("EmailJS Error:", err);
-      setStatus("error");
-      setErrorMsg("Failed to send message. Please try again.");
-    } finally {
-      setSending(false);
+    if (!response.ok) {
+      throw new Error(`EmailJS responded with ${response.status}`);
     }
   };
+
   return (
     <div id="contact" className="page-width inner-page contact-page">
-      {!introDone &&
-        createPortal(
-        <div className="connect-intro-overlay">
-          <Suspense fallback={<div className="glass-cube-loading" aria-label="Loading cube" />}>
-            <GlassCube
-              palette="fire"
-              theme="auto"
-              cameraDistance={14.2}
-              interactive={false}
-              wheelZoom={false}
-              className="h-full w-full"
-            />
-          </Suspense>
-          <div className="connect-intro-copy connect-intro-copy-left">
-            <span className="connect-intro-kicker mono">01 / BRING AN IDEA</span>
-            <p>
-              Let’s solve<br />
-              a <strong>problem.</strong>
-            </p>
-          </div>
-          <div className="connect-intro-copy connect-intro-copy-right">
-            <span className="connect-intro-kicker mono">02 / START A CONVERSATION</span>
-            <p>
-              Let’s get<br />
-              <strong>connected.</strong>
-            </p>
-          </div>
-          <svg
-            className="connect-intro-arrow"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <marker
-                id="connect-intro-arrowhead"
-                markerWidth="5"
-                markerHeight="5"
-                refX="4"
-                refY="2.5"
-                orient="auto"
-              >
-                <path d="M0 0 L5 2.5 L0 5 Z" />
-              </marker>
-            </defs>
-            <path
-              d="M81 54 C82 67 91 72 92 90"
-              markerEnd="url(#connect-intro-arrowhead)"
-            />
-          </svg>
-          <button
-            type="button"
-            onClick={() => setIntroDone(true)}
-            className="connect-intro-continue"
-          >
-            Continue to Connect →
-          </button>
-        </div>,
-        document.body,
-      )}
       <PageHeading
         index="05"
         eyebrow="SAY HELLO, ASK A QUESTION, START A CONVERSATION"
@@ -1397,75 +1260,12 @@ function Contact() {
       />
       <section className="contact-layout">
         <div className="contact-form-wrap">
-          <div className="form-heading">
-            <span className="form-icon">
-              <Mail size={19} />
-            </span>
-            <div>
-              <h2>Send a message</h2>
-              <p>It goes straight to my inbox via EmailJS.</p>
-            </div>
-          </div>
-          {status === "sent" && (
-            <p className="form-success">
-              <Check size={16} /> Message sent successfully!
-            </p>
-          )}
-          {errorMsg && (
-            <p className="form-error" role="alert">
-              {errorMsg}
-            </p>
-          )}
-          <form className="contact-form" onSubmit={submit}>
-            <label>
-              Your name
-              <input
-                name="name"
-                value={form.name}
-                onChange={update}
-                placeholder="e.g. Alex Morgan"
-                required
-              />
-            </label>
-            <label>
-              Email address
-              <input
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={update}
-                placeholder="alex@company.com"
-                required
-              />
-            </label>
-            <label>
-              What’s this about?
-              <input
-                name="subject"
-                value={form.subject}
-                onChange={update}
-                placeholder="Internship, collaboration…"
-                required
-              />
-            </label>
-            <label>
-              Your message
-              <textarea
-                name="message"
-                rows="5"
-                value={form.message}
-                onChange={update}
-                placeholder="Tell me a little about it…"
-                required
-              />
-            </label>
-            <Button type="submit" disabled={sending}>
-              {sending ? "Sending..." : "Send Message"} <Send size={15} />
-            </Button>
-            <span className="form-note mono">
-              DIRECT MESSAGE POWERED BY EMAILJS.
-            </span>
-          </form>
+          <PaperPlane
+            to="Kishore"
+            accent="#4ade80"
+            watermark={false}
+            onSubmit={handleSendMessage}
+          />
         </div>
         <aside className="contact-aside">
           <div className="contact-info-card">

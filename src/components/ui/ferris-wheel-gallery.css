@@ -1,0 +1,510 @@
+/* FerrisWheelGallery — pure CSS (no Tailwind utility dependency) */
+
+.fwg-root {
+  --fwg-panel: var(--panel, #0d1117);
+  --fwg-surface: #161b22;
+  --fwg-line: var(--line, rgba(255, 255, 255, 0.14));
+  --fwg-ink: var(--ink, #ffffff);
+  --fwg-muted: var(--muted, rgba(255, 255, 255, 0.62));
+  --fwg-lime: var(--lime, #4ade80);
+
+  position: relative;
+  width: 100%;
+  border-radius: 1.25rem;
+  border: 1px solid var(--fwg-line);
+  background: var(--fwg-panel);
+  color: var(--fwg-ink);
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+  container-name: ferris;
+}
+
+.fwg-root:focus-visible {
+  box-shadow: 0 0 0 2px var(--fwg-lime);
+}
+
+.fwg-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .fwg-grid {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+@container ferris (min-width: 900px) {
+  .fwg-grid {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+/* ── Left: Wheel Stage ─────────────────────────────────────────── */
+
+.fwg-stage-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem 1rem;
+  background: radial-gradient(
+    circle at 50% 44%,
+    rgba(74, 222, 128, 0.08),
+    transparent 64%
+  );
+}
+
+@media (min-width: 640px) {
+  .fwg-stage-col {
+    padding: 1.75rem 1.5rem 1.25rem;
+  }
+}
+
+.fwg-onview {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fwg-lime);
+}
+
+.fwg-onview-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--fwg-lime);
+}
+
+.fwg-stage {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1 / 1;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.fwg-stage[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.fwg-aframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fwg-aframe path {
+  fill: none;
+  stroke: var(--fwg-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rotating wheel rotor */
+.fwg-wheel {
+  position: absolute;
+  left: 17%;
+  top: 13%;
+  width: 66%;
+  height: 66%;
+  border-radius: 9999px;
+  border: 1.5px solid var(--fwg-line);
+  z-index: 2;
+  will-change: transform;
+}
+
+.fwg-wheel-inner-ring {
+  position: absolute;
+  inset: 14%;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+/* 24 rim lights */
+.fwg-rim-light {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.fwg-rim-light[data-lit="true"] {
+  background: var(--fwg-lime);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+}
+
+/* Spokes */
+.fwg-spoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50%;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  transition: background-color 240ms ease;
+}
+
+.fwg-spoke[data-active="true"] {
+  background: rgba(74, 222, 128, 0.55);
+}
+
+/* Gondola anchor on the rim */
+.fwg-gondola-anchor {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1.45;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  z-index: 3;
+}
+
+.fwg-gondola-anchor[data-active="true"] {
+  z-index: 10;
+}
+
+.fwg-gondola-sway {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+
+.fwg-gondola-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  border: 1.5px solid var(--fwg-line);
+  background: var(--fwg-surface);
+  cursor: pointer;
+  transition:
+    transform 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease,
+    opacity 260ms ease;
+  opacity: 0.78;
+  transform: scale(0.94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.fwg-gondola-btn:hover {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.fwg-gondola-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fwg-lime);
+}
+
+.fwg-gondola-btn[data-active="true"] {
+  opacity: 1;
+  transform: scale(1.12);
+  border-color: var(--fwg-lime);
+  box-shadow:
+    0 0 0 2px rgba(74, 222, 128, 0.45),
+    0 14px 32px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(74, 222, 128, 0.22);
+}
+
+/* Center hub */
+.fwg-hub {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--fwg-line);
+  background: var(--fwg-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.fwg-hub-count {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--fwg-ink);
+}
+
+.fwg-hub-label {
+  margin-top: 0.2rem;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fwg-muted);
+}
+
+/* ── Right: Detail Panel ───────────────────────────────────────── */
+
+.fwg-detail-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-top: 1px solid var(--fwg-line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+@media (min-width: 640px) {
+  .fwg-detail-col {
+    padding: 1.75rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .fwg-detail-col {
+    border-top: 0;
+    border-left: 1px solid var(--fwg-line);
+  }
+}
+
+@container ferris (min-width: 900px) {
+  .fwg-detail-col {
+    border-top: 0;
+    border-left: 1px solid var(--fwg-line);
+  }
+}
+
+.fwg-preview-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.875rem;
+  overflow: hidden;
+  border: 1px solid var(--fwg-line);
+  background: var(--fwg-surface);
+}
+
+.fwg-preview-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fwg-preview-prev {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fwg-preview-curr {
+  z-index: 2;
+}
+
+.fwg-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fwg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--fwg-muted);
+}
+
+.fwg-meta-year {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--fwg-lime);
+}
+
+.fwg-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--fwg-ink);
+}
+
+@media (min-width: 640px) {
+  .fwg-title {
+    font-size: 1.375rem;
+  }
+}
+
+/* Controls footer */
+.fwg-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--fwg-line);
+}
+
+.fwg-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fwg-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--fwg-line);
+  background: var(--fwg-panel);
+  color: var(--fwg-ink);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.fwg-icon-btn:hover {
+  border-color: var(--fwg-lime);
+  color: var(--fwg-lime);
+}
+
+.fwg-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fwg-lime);
+}
+
+.fwg-icon-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.fwg-counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fwg-muted);
+}
+
+.fwg-counter-current {
+  color: var(--fwg-ink);
+  font-weight: 600;
+}
+
+/* ── Photo component ───────────────────────────────────────────── */
+
+.fwg-photo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fwg-surface);
+}
+
+.fwg-photo-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.04) 8%,
+    rgba(255, 255, 255, 0.1) 18%,
+    rgba(255, 255, 255, 0.04) 33%
+  );
+  background-size: 200% 100%;
+  animation: fwg-shimmer 1.4s linear infinite;
+}
+
+@keyframes fwg-shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+.fwg-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.fwg-photo[data-photo-state="loaded"] .fwg-photo-img {
+  opacity: 1;
+}
+
+.fwg-photo-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  text-align: center;
+  color: var(--fwg-muted);
+  font-size: 0.7rem;
+}
+
+.fwg-photo-error svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  opacity: 0.6;
+}
+
+/* Empty state */
+.fwg-empty {
+  padding: 2.5rem;
+  text-align: center;
+  border-radius: 1.25rem;
+  border: 1px solid var(--fwg-line);
+  background: var(--fwg-panel);
+  color: var(--fwg-muted);
+}
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

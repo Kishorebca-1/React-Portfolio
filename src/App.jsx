@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowUpRight,
@@ -28,6 +28,9 @@ import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
 import { PaperPlane } from "./components/ui/paper-plane.tsx";
 import CertificatesSection from "./components/CertificatesSection.tsx";
 import CountUp from "./components/CountUp.jsx";
+import RotundaProjects from "./components/ui/RotundaProjects.tsx";
+import SkillsOrbitCarousel from "./components/ui/SkillsOrbitCarousel.tsx";
+import "./components/about-streamlined.css";
 
 const profile = {
   email: "kishore.barman.dev@gmail.com",
@@ -285,6 +288,39 @@ const skillShowcaseGroups = [
     ],
   },
 ];
+const skillShowcaseDetails = {
+  "VS Code": "Primary code editor for React, Python, Java, and API workflows.",
+  Git: "Version control for branching, clean commits, and collaboration.",
+  GitHub: "Repositories, pull requests, issues, and project hosting.",
+  Vite: "Fast modern frontend bundler powering my React applications.",
+  Render: "Cloud hosting for backend APIs and full-stack web services.",
+  Vercel: "Zero-config frontend deployments and preview environments.",
+  Netlify: "Static site hosting, instant deploys, and edge workflows.",
+  Railway: "Rapid backend, database, and service deployments.",
+  Docker: "Containerized environments for reproducible backend setups.",
+  AWS: "Cloud fundamentals, compute, storage, and scalable architecture.",
+  "Google Cloud": "Cloud services, AI labs, and managed infrastructure.",
+  Gemini: "Multimodal AI workflows, prompting, and Gemini Enterprise.",
+  Postman: "API design, request testing, and REST endpoint verification.",
+  Supabase: "Postgres database, authentication, and backend services.",
+  "Google Workspace": "Docs, Sheets, and collaborative technical documentation.",
+  ChatGPT: "AI-assisted coding, debugging, and rapid technical research.",
+  "GitHub Copilot": "In-editor AI pair programming and code acceleration.",
+  Perplexity: "Fast citation-backed technical research and exploration.",
+  Cloudinary: "Media storage, optimization, and image delivery for web apps.",
+  EmailJS: "Client-side email delivery powering portfolio contact workflows.",
+};
+const skillsOrbitCategories = skillShowcaseGroups.map((group) => group.title);
+const skillsOrbitItems = skillShowcaseGroups.flatMap((group) =>
+  group.items.map((item) => ({
+    id: `${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    name: item.name,
+    category: group.title,
+    logo: item.logo,
+    icon: item.icon,
+    detail: skillShowcaseDetails[item.name] || `${item.name} — ${group.title}`,
+  })),
+);
 const education = [
   {
     years: "2025 — PRESENT",
@@ -671,66 +707,79 @@ function showcaseCard(project) {
 }
 
 function About() {
+  const highlights = [
+    {
+      title: "AI-Powered Full-Stack",
+      detail: "React, Node.js, Express, and PostgreSQL with AI-assisted workflows.",
+    },
+    {
+      title: "Project Owner",
+      detail: "Aligning requirements, priorities, and team delivery.",
+    },
+    {
+      title: "Inspiria Computing Club",
+      detail: "Active member building and learning alongside peers.",
+    },
+  ];
+
   return (
     <div id="about" className="page-width inner-page">
-      <PageHeading
-        index="01"
-        eyebrow="THE PERSON BEHIND THE CODE"
-        title="Hello, I’m"
-        accent="Kishore."
-        description="A BCA student and Full Stack Developer Intern building useful, AI-powered web experiences in West Bengal."
-      />
-      <section className="about-intro">
-        <div className="about-image">
-          <img src="/images/profile.jpg" alt="Kishore Barman" />
-          <span className="mono">A RECENT PORTRAIT · KB</span>
-        </div>
-        <div className="about-bio">
-          <Eyebrow index="01A">MY STORY, SO FAR</Eyebrow>
-          <h2>
-            Good work starts with a good{" "}
-            <span className="text-accent">question.</span>
-          </h2>
-          <p>
-            I’m Kishore Barman, a BCA student at Inspiria Knowledge Campus and
-            a Full Stack Developer Intern at Inspiria Education Services Pvt.
-            Ltd., working on-site in Siliguri. I’m building a personalized
-            wellness application with HTML, CSS, JavaScript, React, Node.js,
-            Express, and PostgreSQL. I use AI throughout my workflow to plan,
-            build, and refine useful, user-focused features.
-          </p>
-          <p>
-            I also serve as Project Owner, helping clarify requirements, plan
-            priorities, coordinate development across the team, and track
-            progress. Working on features like wellness check-ins, journaling,
-            habit tracking, and personalized follow-ups has taught me to connect
-            technical decisions with people’s needs. My certificates across
-            programming, web development, APIs, databases, cloud, generative AI,
-            and communication support my ongoing learning. I continue to grow
-            through my BCA studies, hands-on projects, and membership in
-            Inspiria Computing Club.
-          </p>
-          <div className="about-facts">
-            <span>
+      <section className="about-streamlined">
+        <div className="about-streamlined__left">
+          <div className="about-streamlined__portrait">
+            <img src="/images/profile.jpg" alt="Kishore Barman" />
+            <span className="about-streamlined__portrait-tag mono">
+              A RECENT PORTRAIT · KB
+            </span>
+          </div>
+          <div className="about-streamlined__meta">
+            <span className="about-streamlined__meta-row">
               <MapPin size={15} />
               {profile.location}
             </span>
-            <span>
+            <span className="about-streamlined__meta-row">
               <GraduationCap size={16} />
-              BCA · 2025 — present
+              BCA · 2025–present
             </span>
-            <span>
+            <span className="about-streamlined__meta-row">
               <BriefcaseBusiness size={15} />
-              Full Stack Developer Intern · Sep 2026 — present
+              Full Stack Developer Intern · Sep 2026–present
             </span>
           </div>
-          <div className="hero-social">
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              <Github size={16} /> GitHub <ArrowUpRight size={13} />
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              <Linkedin size={16} /> LinkedIn <ArrowUpRight size={13} />
-            </a>
+        </div>
+
+        <div className="about-streamlined__right">
+          <Eyebrow index="01">ABOUT</Eyebrow>
+          <h2 className="about-streamlined__headline">
+            Good work starts with a good{" "}
+            <span className="text-accent">question.</span>
+          </h2>
+          <div className="about-streamlined__copy">
+            <p>
+              I’m a BCA student at Inspiria Knowledge Campus and a Full Stack
+              Developer Intern at Inspiria Education Services Pvt. Ltd. in
+              Siliguri. I build personalized web applications with React,
+              Node.js, Express, and PostgreSQL—using AI across my workflow to
+              plan, ship, and refine user-focused features.
+            </p>
+            <p>
+              As Project Owner on a wellness platform, I clarify requirements,
+              set priorities, and coordinate delivery across check-ins,
+              journaling, and habit tracking—connecting clean engineering
+              decisions directly to people’s needs.
+            </p>
+          </div>
+          <div className="about-streamlined__highlights">
+            {highlights.map((item) => (
+              <div className="about-streamlined__highlight-card" key={item.title}>
+                <span className="about-streamlined__highlight-label">
+                  {item.title}
+                </span>
+                <span className="about-streamlined__highlight-sub">
+                  {item.detail}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -856,6 +905,29 @@ function Work() {
     };
   }, []);
 
+  const rotundaProjects = useMemo(
+    () =>
+      projects.map((project) => {
+        const resolvedPreviews =
+          (project.previewKey ? cloudPreviews[project.previewKey] : null) ??
+          project.previews ??
+          [];
+        const previewImages = resolvedPreviews
+          .map((item) => (typeof item === "string" ? item : item?.src))
+          .filter((src) => typeof src === "string" && src.length > 0);
+        const fallback = showcaseCard(project);
+        const finalImages =
+          previewImages.length > 0 ? previewImages : [fallback];
+        return {
+          ...project,
+          previews: resolvedPreviews,
+          previewImages: finalImages,
+          previewSrc: finalImages[0] || fallback,
+        };
+      }),
+    [cloudPreviews],
+  );
+
   return (
     <div id="projects" className="page-width inner-page">
       <PageHeading
@@ -865,35 +937,23 @@ function Work() {
         accent="progress."
         description="A growing collection of learning projects, small experiments and ideas brought to life."
       />
-      <section className="project-deck-section">
-        <div className="deck-heading">
-          <Eyebrow index="01A">A CLOSER LOOK</Eyebrow>
-          <h2>
-            Ideas in <span className="text-accent">motion.</span>
-          </h2>
-          <p>
-            Drag, click, or use the arrow keys to move through selected
-            projects.
-          </p>
-        </div>
-        <TumbleDeckShowcase
-          cards={projects.map((project) => {
-            const preview = project.previewKey
-              ? cloudPreviews[project.previewKey]?.[0]
-              : null;
-            return {
-              src: preview?.src || showcaseCard(project),
-              alt: preview?.alt || `Project artwork for ${project.name}`,
-            };
-          })}
-          height="min(72svh, 700px)"
-          aspect={1.78}
-          scrollPerCard={420}
-          depth={4}
-          background="#0e1422"
-          ariaLabel="Selected project showcase"
-        />
-      </section>
+      <RotundaProjects
+        projects={rotundaProjects}
+        onOpenProject={(project) => {
+          if (!project?.n) return;
+          const folderEl = document.getElementById(
+            `project-folder-${project.n}`,
+          );
+          if (!folderEl) return;
+          folderEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          window.setTimeout(() => {
+            const trigger = folderEl.querySelector('[aria-expanded="false"]');
+            if (trigger instanceof HTMLElement) {
+              trigger.click();
+            }
+          }, 450);
+        }}
+      />
       <div className="work-filter-row">
         <span className="mono">07 PROJECTS · CLICK ANY FOLDER TO INSPECT</span>
         <span className="work-filter">
@@ -910,7 +970,7 @@ function Work() {
               }
             : project;
           return (
-          <div className="project-folder-item" key={p.n}>
+          <div className="project-folder-item" id={`project-folder-${p.n}`} key={p.n}>
             <FrostedFolderLookbook
               title={p.name}
               subtitle={`${p.badge} · ${p.stars}`}
@@ -1110,6 +1170,10 @@ function Skills() {
         accent="toolkit."
         description="A current snapshot of skills from certificates, coursework, and hands-on projects."
       />
+      <SkillsOrbitCarousel
+        items={skillsOrbitItems}
+        categories={skillsOrbitCategories}
+      />
       <section className="skills-layout">
         <div className="skills-folder-grid">
           {skills.map((group, i) => (
@@ -1147,80 +1211,7 @@ function Skills() {
           </div>
         </aside>
       </section>
-      <section className="stack-showcase" aria-labelledby="stack-showcase-title">
-        <div className="stack-showcase-heading">
-          <div>
-            <Eyebrow index="01">TOOLS & PLATFORMS</Eyebrow>
-            <h2 id="stack-showcase-title">
-              Tools I work <span className="text-accent">with.</span>
-            </h2>
-            <p>Developer tools, deployment platforms, and services used across my projects and learning.</p>
-          </div>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer">
-            View LinkedIn <ArrowUpRight size={15} />
-          </a>
-        </div>
-        <div className="stack-groups">
-          {skillShowcaseGroups.map((group) => (
-            <section className="stack-group" key={group.title} aria-label={group.title}>
-              <h3>{group.title}</h3>
-              <div className="stack-logo-grid">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div className="stack-logo-card" key={item.name}>
-                      <span className="stack-logo-image" aria-hidden="true">
-                        {item.logo ? (
-                          <img src={`/images/tech-stack/${item.logo}.svg`} alt="" loading="lazy" />
-                        ) : (
-                          <Icon size={28} strokeWidth={1.8} />
-                        )}
-                      </span>
-                      <span>{item.name}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      </section>
-      <ContactBanner />
     </div>
-  );
-}
-
-function ContactBanner() {
-  return (
-    <section className="contact-banner page-width">
-      <div className="contact-banner-art">
-        <span>↗</span>
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="contact-banner-copy">
-        <Eyebrow index="04">HAVE AN IDEA IN MIND?</Eyebrow>
-        <h2>
-          Let’s make
-          <br />
-          <span className="text-accent">something good.</span>
-        </h2>
-        <p>
-          Open to internship opportunities, collaborations, and conversations
-          about building for the web.
-        </p>
-        <Button asChild>
-          <a href="#contact" onClick={() => scrollToSection("#contact", { showContactIntro: true })}>
-            Start a conversation <ArrowUpRight size={16} />
-          </a>
-        </Button>
-      </div>
-      <div className="contact-banner-foot mono">
-        <span>GOOD THINGS START SOMEWHERE.</span>
-        <ArrowUpRight size={18} />
-      </div>
-    </section>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, FileText, Search, X } from "lucide-react";
+import { ExternalLink, FileText, LayoutGrid, Search, Sparkles, X } from "lucide-react";
+import FerrisWheelGallery from "./ui/ferris-wheel-gallery";
 
 export interface CertificateItem {
   id: string;
@@ -51,6 +52,7 @@ export default function CertificatesSection() {
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [active, setActive] = useState<CertificateItem | null>(null);
+  const [viewMode, setViewMode] = useState<"wheel" | "grid">("wheel");
 
   useEffect(() => {
     fetch("/certificates.json")
@@ -86,6 +88,19 @@ export default function CertificatesSection() {
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
 
+  const wheelItems = useMemo(
+    () =>
+      filtered.map((cert) => ({
+        id: cert.id,
+        src: getPreviewUrl(data.cloudName, cert),
+        alt: cert.title,
+        title: cert.title,
+        year: cert.year,
+        discipline: [cert.issuer, cert.category].filter(Boolean).join(" · "),
+      })),
+    [filtered, data.cloudName],
+  );
+
   return (
     <section
       aria-label="Certificates"
@@ -110,37 +125,94 @@ export default function CertificatesSection() {
           </h2>
         </div>
 
-        <div style={{ position: "relative", minWidth: "240px", flex: "0 1 300px" }}>
-          <Search
-            size={16}
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+          <div
+            role="group"
+            aria-label="Certificate view mode"
             style={{
-              position: "absolute",
-              left: "12px",
-              top: "50%",
-              transform: "translateY(-50%)",
-              opacity: 0.6,
-              pointerEvents: "none",
-            }}
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setVisibleCount(PAGE_SIZE);
-            }}
-            placeholder="Search title, issuer, year..."
-            aria-label="Search certificates"
-            style={{
-              width: "100%",
-              padding: "9px 12px 9px 36px",
-              borderRadius: "10px",
+              display: "inline-flex",
+              padding: "3px",
+              borderRadius: "999px",
               border: "1px solid rgba(255,255,255,0.14)",
               background: "rgba(255,255,255,0.04)",
-              color: "inherit",
-              fontSize: "0.875rem",
             }}
-          />
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode("wheel")}
+              aria-pressed={viewMode === "wheel"}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                border: "none",
+                background: viewMode === "wheel" ? "var(--accent-color, #38bdf8)" : "transparent",
+                color: viewMode === "wheel" ? "#0b0f17" : "inherit",
+                fontWeight: viewMode === "wheel" ? 600 : 400,
+                fontSize: "0.8rem",
+                cursor: "pointer",
+              }}
+            >
+              <Sparkles size={14} />
+              Ferris Wheel
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-pressed={viewMode === "grid"}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                border: "none",
+                background: viewMode === "grid" ? "var(--accent-color, #38bdf8)" : "transparent",
+                color: viewMode === "grid" ? "#0b0f17" : "inherit",
+                fontWeight: viewMode === "grid" ? 600 : 400,
+                fontSize: "0.8rem",
+                cursor: "pointer",
+              }}
+            >
+              <LayoutGrid size={14} />
+              Grid View
+            </button>
+          </div>
+
+          <div style={{ position: "relative", minWidth: "240px", flex: "0 1 300px" }}>
+            <Search
+              size={16}
+              style={{
+                position: "absolute",
+                left: "12px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                opacity: 0.6,
+                pointerEvents: "none",
+              }}
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              placeholder="Search title, issuer, year..."
+              aria-label="Search certificates"
+              style={{
+                width: "100%",
+                padding: "9px 12px 9px 36px",
+                borderRadius: "10px",
+                border: "1px solid rgba(255,255,255,0.14)",
+                background: "rgba(255,255,255,0.04)",
+                color: "inherit",
+                fontSize: "0.875rem",
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -183,6 +255,15 @@ export default function CertificatesSection() {
           );
         })}
       </div>
+
+      {viewMode === "wheel" ? (
+        <FerrisWheelGallery
+          key={`${category}-${query}`}
+          items={wheelItems}
+          defaultActive={0}
+        />
+      ) : (
+        <>
 
       {visible.length === 0 ? (
         <p style={{ opacity: 0.7, padding: "24px 0" }}>
@@ -389,6 +470,8 @@ export default function CertificatesSection() {
           </div>,
           document.body,
         )}
+        </>
+      )}
     </section>
   );
 }

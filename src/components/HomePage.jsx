@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Github, Linkedin } from "lucide-react";
+import { ArrowUpRight, Download, Github, Linkedin } from "lucide-react";
 import EliasHero from "./EliasHero.tsx";
 import CountUp from "./CountUp.jsx";
 import "../home.css";
+import "./home-unified-hero.css";
 
 const TYPED_ROLES = [
   "AI-Powered Full-Stack Developer.",
@@ -115,9 +116,20 @@ const books = [
   },
 ];
 
-export default function HomePage({ profile }) {
+export default function HomePage({
+  profile = {},
+  onNavigate,
+  resumeUrl = "/Kishore-Barman-Resume.pdf",
+}) {
+  const handleProjectsClick = (event) => {
+    if (typeof onNavigate === "function") {
+      event.preventDefault();
+      onNavigate("projects");
+    }
+  };
+
   return (
-    <div className="home-page">
+    <div id="home" className="home-page home-unified-hero">
       <EliasHero
         className="home-author-hero"
         motion={{ delays: { portrait: 1.75 } }}
@@ -182,63 +194,82 @@ export default function HomePage({ profile }) {
           { label: "GitHub", href: profile.github },
         ]}
       />
+
       <section
-        className="home-profile-section"
+        className="home-action-dock"
         aria-labelledby="home-profile-title"
       >
-        <div className="home-profile-copy">
-          <p className="home-profile-kicker">
-            ABOUT ME <i /> DEVELOPER IN PROGRESS
-          </p>
-          <h2 id="home-profile-title">
-            Building useful things
-            <br />
-            <span>for the web.</span>
-          </h2>
-          <TypingRoles />
-          <p className="home-profile-description">
-            I’m an AI-Powered Full-Stack Developer who uses AI throughout my
-            workflow to turn ideas into polished web experiences. I build with
-            React, JavaScript, Node.js, and databases, combining modern
-            development tools with AI to create useful, user-focused solutions.
-          </p>
-          <div className="home-profile-actions">
-            <a className="home-profile-primary" href="#projects">
-              ↗ <span>View Projects</span>
-            </a>
-            <a
-              className="home-profile-secondary"
-              href="/Kishore-Barman-Resume.pdf"
-              download
-            >
-              ↓ <span>Resume</span>
-            </a>
+        <div className="home-action-grid">
+          <div className="home-action-copy">
+            <p className="home-action-kicker">
+              <span>ABOUT ME</span>
+              <span className="home-action-kicker-dot" aria-hidden="true" />
+              <span>DEVELOPER IN PROGRESS</span>
+            </p>
+            <h2 id="home-profile-title" className="home-action-title">
+              Building useful things <span>for the web.</span>
+            </h2>
+            <TypingRoles />
+            <p className="home-action-pitch">
+              AI-Powered Full-Stack Developer turning ideas into polished web
+              experiences with React, JavaScript, Node.js, and databases.
+            </p>
           </div>
-          <div className="home-profile-socials">
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              <Github size={18} strokeWidth={2.1} aria-hidden="true" />
-              <span>GitHub</span>
-              <span className="home-profile-social-external" aria-hidden="true">↗</span>
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              <Linkedin size={18} strokeWidth={2.1} aria-hidden="true" />
-              <span>LinkedIn</span>
-              <span className="home-profile-social-external" aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div className="home-profile-stats" aria-label="Portfolio summary">
-            <article>
-              <CountUp value="7" />
-              <span>Projects Built</span>
-            </article>
-            <article>
-              <CountUp value="36" />
-              <span>Certificates</span>
-            </article>
-            <article>
-              <CountUp value="25+" />
-              <span>Tech Skills</span>
-            </article>
+
+          <div className="home-action-rail">
+            <div className="home-cta-row">
+              <a
+                className="home-cta-primary"
+                href="#projects"
+                onClick={handleProjectsClick}
+              >
+                <span>View Projects</span>
+                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+              </a>
+              <a className="home-cta-ghost" href={resumeUrl} download>
+                <Download size={15} strokeWidth={2.1} aria-hidden="true" />
+                <span>Resume</span>
+              </a>
+              {profile.github && (
+                <a
+                  className="home-cta-icon"
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  title="GitHub"
+                >
+                  <Github size={17} strokeWidth={2.1} aria-hidden="true" />
+                </a>
+              )}
+              {profile.linkedin && (
+                <a
+                  className="home-cta-icon"
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                >
+                  <Linkedin size={17} strokeWidth={2.1} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+
+            <div className="home-stat-strip" aria-label="Portfolio summary">
+              <div className="home-stat-item">
+                <CountUp value="7" />
+                <span className="home-stat-label">Projects Built</span>
+              </div>
+              <div className="home-stat-item">
+                <CountUp value="36" />
+                <span className="home-stat-label">Certificates</span>
+              </div>
+              <div className="home-stat-item">
+                <CountUp value="25+" />
+                <span className="home-stat-label">Tech Skills</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>

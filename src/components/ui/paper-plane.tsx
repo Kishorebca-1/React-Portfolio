@@ -738,15 +738,32 @@ export function PaperPlane({
 .${sc2} .pp-meta{font-family:"Geist Mono",ui-monospace,monospace;font-size:clamp(9px,2.6cqw,11.5px);letter-spacing:.06em;color:rgba(30,30,40,.68);line-height:1.6}
 .${sc2} .pp-stamp{position:absolute;right:9%;top:6.5%;width:16%;aspect-ratio:1/1.2;background:var(--ac-paper);outline:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;color:#ffffff;font-size:clamp(7px,2cqw,9px);font-weight:600;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(3deg)}
 .${sc2} .pp-stamp svg{width:46%}
-.${sc2} .pp-dear{margin-top:auto;margin-bottom:0;font-family:Caveat,"Segoe Print",cursive;font-weight:600;font-size:clamp(24px,7cqw,31px);line-height:30px}
-.${sc2} .pp-msg{all:unset;display:block;width:100%;flex:1;min-height:0;margin-top:0;font-family:Caveat,"Segoe Print",cursive;font-weight:500;font-size:clamp(20px,5.8cqw,25.5px);line-height:30px;color:#1d2433;resize:none;white-space:pre-wrap;overflow:auto}
+.${sc2} .pp-dear{margin-top:clamp(18px,6cqw,34px);margin-bottom:0;font-family:Caveat,"Segoe Print",cursive;font-weight:600;font-size:clamp(24px,7cqw,31px);line-height:30px}
+.${sc2} .pp-msg{all:unset;display:block;width:100%;flex:1;min-height:90px;margin-top:0;font-family:Caveat,"Segoe Print",cursive;font-weight:500;font-size:clamp(20px,5.8cqw,25.5px);line-height:30px;color:#1d2433;resize:none;white-space:pre-wrap;overflow:auto}
 .${sc2} .pp-msg::placeholder{color:rgba(29,36,51,.48)}
 .${sc2} .pp-row{display:flex;gap:10px;margin-top:10px}
-.${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:36px;border-bottom:1.5px dashed rgba(29,36,51,.28);font-size:14px;color:#1d2433;padding:0 2px;transition:border-color .2s}
+.${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:38px;border-bottom:1.5px dashed rgba(29,36,51,.28);font-size:14px;color:#1d2433;padding:0 2px;transition:border-color .2s}
 .${sc2} .pp-in::placeholder{color:rgba(29,36,51,.52)}
 .${sc2} .pp-in:focus{border-bottom-color:var(--ac-paper)}
 .${sc2} .pp-msg:focus-visible{outline:none}
-.${sc2} .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.${sc2} .pp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+@container (max-width: 340px){
+  .${sc2} .pp-slot{aspect-ratio:auto;min-height:420px}
+  .${sc2} .pp-paper{padding:20px 18px 18px}
+  .${sc2} .pp-meta{max-width:72%}
+  .${sc2} .pp-dear{margin-top:20px}
+  .${sc2} .pp-row{flex-direction:column;gap:6px}
+  .${sc2} .pp-in{height:40px}
+  .${sc2} .pp-foot{justify-content:flex-end}
+}
+@media (max-width: 420px){
+  .${sc2} .pp-slot{aspect-ratio:auto;min-height:420px}
+  .${sc2} .pp-row{flex-direction:column;gap:6px}
+  .${sc2} .pp-in{min-height:40px}
+}
+@media (pointer: coarse){
+  .${sc2} .pp-send,.${sc2} .pp-again{min-height:44px}
+}
 .${sc2} .pp-err{font-size:12.5px;font-weight:500;color:var(--ac-ink);min-height:1em;line-height:1.35}
 .${sc2} .pp-err[data-visible="true"]{padding:4px 8px;border-radius:6px;background:rgba(21,128,61,.1);border:1px solid rgba(21,128,61,.28)}
 .${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:999px;background:#1d2433;color:#fbf9f4;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 10px 20px -10px rgba(29,36,51,.7);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s,opacity .2s}
@@ -797,7 +814,7 @@ export function PaperPlane({
               </svg>
               AIR MAIL
             </div>
-            <p className="pp-dear" style={{ marginTop: "calc(30% - 70px)" }}>
+            <p className="pp-dear">
               Dear {to},
             </p>
             <textarea className="pp-msg" aria-label="Your message" placeholder={placeholder} value={data.message} onChange={(e) => setData({ ...data, message: e.target.value })} />

@@ -320,7 +320,7 @@ const NOISE =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")";
 
 const CSS =
-  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
+  ".ffl-root{position:relative;overflow:hidden;width:100%;min-height:320px;background:var(--ffl-bg);color:#dff3f6;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
   ".ffl-root img{max-width:none}" +
   ".ffl-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 46% at 50% 47%,color-mix(in srgb,var(--ffl-tint) 13%,transparent),transparent 72%)}" +
   ".ffl-rig{position:absolute;inset:0;perspective:1900px}" +
@@ -340,13 +340,13 @@ const CSS =
   ".ffl-det{grid-column:1 / -1;font-size:.86em;color:#5d7077;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
   ".ffl-open .ffl-sheet{cursor:pointer}" +
   ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(10,40,50,.14),0 26px 44px -14px rgba(0,0,0,.7)}" +
-  ".ffl-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:clamp(16px,4vw,48px);background:rgba(5,9,18,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:ffl-pop-bg .2s ease}" +
-  ".ffl-modal-panel{position:relative;width:min(100%,860px);max-height:calc(100svh - 48px);overflow:auto;border-radius:24px;animation:ffl-pop-in .26s cubic-bezier(.16,1,.3,1)}" +
+  ".ffl-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(5,9,18,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:ffl-pop-bg .2s ease}" +
+  ".ffl-modal-panel{position:relative;width:min(100%,860px);max-height:calc(100dvh - 48px);overflow:auto;border-radius:24px;animation:ffl-pop-in .26s cubic-bezier(.16,1,.3,1)}" +
   ".ffl-modal-photo{background:#0b111d;border:1px solid #242f47;padding:16px;border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.7)}" +
-  ".ffl-modal-photo img{display:block;width:100%;max-height:calc(100svh - 150px);object-fit:contain;border-radius:14px}" +
+  ".ffl-modal-photo img{display:block;width:100%;max-height:calc(100dvh - 150px);object-fit:contain;border-radius:14px}" +
   ".ffl-modal-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 6px 2px;color:#dff3f6;font-size:14px}" +
   ".ffl-modal-meta span{color:#8ea4ad;font-size:12px;letter-spacing:.14em;text-transform:uppercase}" +
-  ".ffl-modal-close{position:fixed;top:18px;right:20px;z-index:10000;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(15,22,38,.9);color:#f1fbfc;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s,transform .2s}" +
+  ".ffl-modal-close{position:fixed;top:max(18px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));z-index:10000;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(15,22,38,.9);color:#f1fbfc;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s,transform .2s}" +
   ".ffl-modal-close:hover{background:#58d64d;border-color:#58d64d;color:#070b16;transform:scale(1.06)}" +
   "@keyframes ffl-pop-bg{from{opacity:0}to{opacity:1}}" +
   "@keyframes ffl-pop-in{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}" +

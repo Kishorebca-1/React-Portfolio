@@ -148,7 +148,7 @@
 
 .cert-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 18px;
 }
 
@@ -304,11 +304,11 @@
 
 .cert-modal-close {
   position: fixed;
-  top: 20px;
-  right: 24px;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
   z-index: 10000;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid var(--line, #2a2d42);
   background: rgba(15, 20, 32, 0.9);
@@ -326,7 +326,7 @@
 
 .cert-modal-frame {
   max-width: 94vw;
-  max-height: 90vh;
+  max-height: 90dvh;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line, #2a2d42);
@@ -334,9 +334,30 @@
 }
 
 .cert-modal-img {
-  max-height: 88vh;
+  max-height: 88dvh;
   max-width: 92vw;
   object-fit: contain;
   background: #090d16;
   display: block;
+}
+
+@media (max-width: 560px) {
+  .cert-controls {
+    width: 100%;
+  }
+
+  .cert-search-wrap {
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .cert-view-btn,
+  .cert-cat-pill,
+  .cert-card-link,
+  .cert-load-more {
+    min-height: 40px;
+  }
 }

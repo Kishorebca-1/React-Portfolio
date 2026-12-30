@@ -1114,6 +1114,13 @@ const GF_CSS = `
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   isolation: isolate;
+  max-width: 100%;
+}
+@media (max-width: 380px) {
+  .gf-root {
+    transform: scale(0.84);
+    transform-origin: top center;
+  }
 }
 .gf-root[data-tone="dark"] { --gf-ink: #f5f5f7; --gf-ink-soft: rgba(245, 245, 247, .58); }
 .gf-root:hover, .gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }

@@ -403,7 +403,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 2vw, 24px);
+  padding:
+    max(clamp(12px, 2vw, 24px), env(safe-area-inset-top))
+    max(clamp(12px, 2vw, 24px), env(safe-area-inset-right))
+    max(clamp(12px, 2vw, 24px), env(safe-area-inset-bottom))
+    max(clamp(12px, 2vw, 24px), env(safe-area-inset-left));
   box-sizing: border-box;
   overflow: hidden;
   animation: rotunda-fs-fade-in 220ms ease-out both;
@@ -777,6 +781,84 @@
   .rotunda-fs-btn {
     padding: 0 11px;
     font-size: 12.5px;
+  }
+}
+
+@media (max-width: 860px), (pointer: coarse) {
+  .rotunda-jump-btn {
+    min-height: 40px;
+    padding: 8px 4px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .rotunda-action-link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 2px;
+  }
+
+  .rotunda-index-item {
+    min-height: 40px;
+    padding: 6px 2px;
+  }
+
+  .rotunda-fs-slide-dot {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .rotunda-fs-close,
+  .rotunda-fs-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .rotunda-fs-backdrop {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+
+  .rotunda-fs-shell {
+    gap: 6px;
+  }
+
+  .rotunda-fs-topbar {
+    padding: 6px 12px;
+    border-radius: 12px;
+  }
+
+  .rotunda-fs-title {
+    font-size: 18px;
+  }
+
+  .rotunda-fs-subtitle,
+  .rotunda-fs-desc,
+  .rotunda-fs-tags {
+    display: none;
+  }
+
+  .rotunda-fs-bottombar {
+    padding: 6px 12px;
+    border-radius: 12px;
+    justify-content: flex-end;
+  }
+
+  .rotunda-fs-info {
+    display: none;
+  }
+
+  .rotunda-fs-btn,
+  .rotunda-fs-close {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 

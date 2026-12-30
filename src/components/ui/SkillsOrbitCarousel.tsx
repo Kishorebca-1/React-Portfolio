@@ -37,6 +37,15 @@ interface ResponsiveConfig {
 }
 
 function getResponsiveConfig(width: number): ResponsiveConfig {
+  if (width < 380) {
+    return {
+      breakpoint: "xs",
+      containerRadius: 112,
+      profileSize: 36,
+      cardWidth: 164,
+      maxRingNodes: 8,
+    };
+  }
   if (width < 480) {
     return {
       breakpoint: "xs",
@@ -206,7 +215,8 @@ export function SkillsOrbitCarousel({
       : responsive.profileSize;
 
   const containerRadius = responsive.containerRadius;
-  const stageSize = (containerRadius + effectiveProfileSize / 2 + 28) * 2;
+  const stagePad = responsive.breakpoint === "xs" && containerRadius <= 112 ? 14 : 28;
+  const stageSize = (containerRadius + effectiveProfileSize / 2 + stagePad) * 2;
   const orbitDiameter = containerRadius * 2;
 
   const handleNext = useCallback(() => {

@@ -94,6 +94,13 @@
   transition: transform 0.45s ease;
 }
 
+@media (pointer: coarse) {
+  .lyd-flip-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lyd-flip-btn,
   .lyd-flip-icon {

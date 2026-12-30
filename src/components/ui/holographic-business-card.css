@@ -918,15 +918,27 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    border-radius: 14px;
-    padding: 5px;
+    border-radius: 16px;
+    padding: 6px;
     gap: 5px;
   }
 
   .hbc-effect-btn {
-    min-height: 34px;
+    min-height: 36px;
     padding: 6px 8px;
     font-size: 11px;
+  }
+}
+
+@media (pointer: coarse) {
+  .hbc-effect-btn {
+    min-height: 42px;
+    padding: 8px 11px;
+  }
+
+  .hbc-hint {
+    min-height: 40px;
+    padding: 6px 10px;
   }
 }
 

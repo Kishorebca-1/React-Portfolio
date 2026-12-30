@@ -48,7 +48,7 @@
 
 .home-hero-visual {
   display: grid;
-  grid-template-columns: minmax(220px, 252px) minmax(250px, 330px);
+  grid-template-columns: minmax(276px, 316px) minmax(248px, 320px);
   align-items: center;
   justify-content: center;
   gap: clamp(16px, 2vw, 26px);
@@ -343,7 +343,8 @@
   align-items: flex-start;
   justify-content: center;
   width: 100%;
-  min-height: 460px;
+  min-width: 0;
+  min-height: 480px;
 }
 
 .lanyard-card-face {
@@ -484,6 +485,7 @@
   .home-hero-stage {
     min-height: auto;
     padding-top: 92px;
+    padding-bottom: 44px;
   }
 
   .home-hero-grid {
@@ -492,7 +494,7 @@
   }
 
   .home-hero-lanyard {
-    min-height: 420px;
+    min-height: 470px;
   }
 }
 
@@ -504,6 +506,10 @@
   .home-hero-visual {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
+  }
+
+  .home-hero-lanyard {
+    min-height: 450px;
   }
 
   .home-stat-strip {
@@ -526,5 +532,89 @@
   .home-stat-label {
     font-size: 11.5px;
     white-space: normal;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-hero-stage {
+    padding: 78px 12px 32px;
+  }
+
+  .home-cta-row {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .home-cta-primary,
+  .home-cta-ghost {
+    flex: 1 1 auto;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .home-stat-strip {
+    padding: 8px 6px;
+    gap: 4px;
+  }
+
+  .home-stat-item {
+    padding-inline: 4px;
+  }
+
+  .home-stat-item strong,
+  .home-stat-item .count-up-value {
+    font-size: 14.5px;
+  }
+
+  .home-stat-label {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-hero-stage {
+    min-height: auto;
+    padding: 64px clamp(16px, 3vw, 32px) 24px;
+  }
+
+  .home-hero-content {
+    gap: 10px;
+  }
+
+  .home-hero-title {
+    font-size: clamp(28px, 4.2vw, 40px);
+    line-height: 1.04;
+  }
+
+  .home-hero-pitch {
+    font-size: 13.5px;
+    line-height: 1.48;
+  }
+
+  .home-cta-row {
+    margin-top: 2px;
+    gap: 8px;
+  }
+
+  .home-cta-primary,
+  .home-cta-ghost {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+
+  .home-cta-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .home-stat-strip {
+    margin-top: 2px;
+    padding: 8px 14px;
+  }
+
+  .home-hero-lanyard {
+    min-height: 360px;
   }
 }

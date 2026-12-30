@@ -508,3 +508,27 @@
   white-space: nowrap;
   border: 0;
 }
+
+@media (max-width: 480px) {
+  .fwg-stage-col {
+    padding: 1.25rem 0.75rem 1rem;
+  }
+
+  .fwg-wheel {
+    left: 20%;
+    top: 16%;
+    width: 60%;
+    height: 60%;
+  }
+
+  .fwg-gondola-anchor {
+    width: 30%;
+  }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .fwg-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -136,7 +136,9 @@
   }
 
   .about-streamlined__left {
+    width: 100%;
     max-width: 380px;
+    margin-inline: auto;
   }
 }
 

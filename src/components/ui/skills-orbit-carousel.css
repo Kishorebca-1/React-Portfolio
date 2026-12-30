@@ -226,10 +226,11 @@
    ========================================================= */
 .soc-stage-wrap {
   width: 100%;
+  max-width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: visible;
+  overflow: hidden;
   padding: 8px 0;
 }
 
@@ -724,13 +725,48 @@
   font-size: 17px;
 }
 
+@media (max-width: 860px), (pointer: coarse) {
+  .soc-pill {
+    min-height: 40px;
+    padding: 8px 13px;
+  }
+
+  .soc-ctrl-btn,
+  .soc-bp-xs .soc-ctrl-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .soc-dot {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .soc-ring-pill {
+    min-width: 40px;
+    height: 40px;
+    font-size: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .soc-pill,
+  .soc-ctrl-btn,
+  .soc-bp-xs .soc-ctrl-btn,
+  .soc-dot,
+  .soc-ring-pill {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 @media (max-width: 640px) {
   .soc-search-wrap {
     flex: 1 1 100%;
   }
 
   .soc-pill {
-    padding: 6px 10px;
-    font-size: 11.5px;
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }

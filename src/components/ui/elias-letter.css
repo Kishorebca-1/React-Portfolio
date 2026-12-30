@@ -310,3 +310,23 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+
+@media (max-width: 380px) {
+  .ea-letter-standalone .ea-letter-sheet {
+    padding: 16px;
+    min-height: 196px;
+  }
+
+  .ea-letter-standalone .ea-letter-stamp {
+    top: 12px;
+    right: 12px;
+    width: 46px;
+    height: 46px;
+    font-size: 7.5px;
+  }
+
+  .ea-letter-standalone .ea-letter-eyebrow,
+  .ea-letter-standalone .ea-letter-greeting {
+    padding-right: 54px;
+  }
+}

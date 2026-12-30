@@ -232,9 +232,28 @@ export default function LanyardBadge({
   const [showBack, setShowBack] = React.useState(false)
   const backRef = React.useRef(showBack)
   backRef.current = showBack
+  const [boxSize, setBoxSize] = React.useState<{ w: number; h: number }>({ w: 0, h: 0 })
 
-  const cw = cardWidth
-  const ch = Math.round(cardWidth * 1.5)
+  React.useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const update = () => {
+      const w = root.clientWidth
+      const h = root.clientHeight
+      setBoxSize((prev) =>
+        Math.abs(prev.w - w) < 2 && Math.abs(prev.h - h) < 2 ? prev : { w, h },
+      )
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(root)
+    return () => ro.disconnect()
+  }, [])
+
+  const maxCwByW = boxSize.w > 0 ? Math.max(168, Math.floor(boxSize.w - 64)) : cardWidth
+  const maxCwByH = boxSize.h > 0 ? Math.max(168, Math.floor((boxSize.h - 116) / 1.68)) : cardWidth
+  const cw = Math.min(cardWidth, maxCwByW, maxCwByH)
+  const ch = Math.round(cw * 1.5)
   const ringR = Math.max(7, Math.round(cw * 0.036))
   const clipH = Math.round(cw * 0.1)
 
@@ -298,9 +317,11 @@ export default function LanyardBadge({
       pts = []
       links = []
       const cx = W / 2
-      const spread = Math.min(W * 0.16, cw * 0.55)
+      const spread = Math.min(W * 0.16, cw * 0.5)
       const top = -sw * 2
-      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - 28))
+      const totalHang = lowLen + ringR * 2 + clipH + ch
+      const maxBY = Math.max(14, H - totalHang - 36)
+      const bY = Math.min(maxBY, Math.max(H * 0.1, Math.min(H * 0.36, maxBY)))
 
       const aL = add(cx - spread, top, 0)
       iB = add(cx, bY, 1.4)
@@ -327,9 +348,10 @@ export default function LanyardBadge({
           solve(pts, links, ITER)
         }
       } else {
-        pts[iC].x += cw * 0.55
-        pts[iC].px = pts[iC].x - 2
-        spin.v = 5
+        const safeKick = Math.min(cw * 0.28, Math.max(14, (W - cw) * 0.34))
+        pts[iC].x += safeKick
+        pts[iC].px = pts[iC].x - 1.4
+        spin.v = 4.2
       }
     }
 
@@ -483,10 +505,17 @@ export default function LanyardBadge({
         }
         const C = pts[iC]
         if (!reduced && !drag) {
-          C.x += (22 * Math.sin(t * 0.7) + 12 * Math.sin(t * 1.9)) * STEP * STEP
+          C.x += (14 * Math.sin(t * 0.7) + 8 * Math.sin(t * 1.9)) * STEP * STEP
         }
         integrate(pts, STEP, GRAVITY, 0.992)
         solve(pts, links, ITER)
+        // Keep the badge horizontally within safe canvas bounds so edges never clip
+        const minX = cw * 0.5 + 10
+        const maxX = Math.max(minX, W - cw * 0.5 - 10)
+        if (pts[iT].x < minX) pts[iT].x = minX
+        else if (pts[iT].x > maxX) pts[iT].x = maxX
+        if (C.x < minX) C.x = minX
+        else if (C.x > maxX) C.x = maxX
         const vx = (C.x - C.px) / STEP
         spinStep(spin, spinTarget, STEP, vx * 0.03 + (reduced ? 0 : 0.6 * Math.sin(t * 0.5)))
       }

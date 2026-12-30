@@ -1,11 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   ArrowUpRight,
   AtSign,
   Award,
   BriefcaseBusiness,
-  Check,
   Code2,
   Download,
   Github,
@@ -14,23 +12,25 @@ import {
   Mail,
   MapPin,
   Menu,
-  Send,
   Sparkles,
   ArrowUp,
   X,
 } from "lucide-react";
 import { Button } from "./components/ui/button.jsx";
-const HomePage = lazy(() => import("./components/HomePage.jsx"));
-import TumbleDeckShowcase from "./components/TumbleDeckShowcase.tsx";
+import HomePage from "./components/HomePage.jsx";
 import GlassFolder from "./components/GlassFolder.tsx";
 import PendulumWipeHero from "./components/PendulumWipeHero.tsx";
 import FrostedFolderLookbook from "./components/FrostedFolderLookbook.tsx";
 import { PaperPlane } from "./components/ui/paper-plane.tsx";
+import HolographicBusinessCard from "./components/ui/HolographicBusinessCard.tsx";
 import CertificatesSection from "./components/CertificatesSection.tsx";
 import CountUp from "./components/CountUp.jsx";
-import RotundaProjects from "./components/ui/RotundaProjects.tsx";
 import SkillsOrbitCarousel from "./components/ui/SkillsOrbitCarousel.tsx";
 import "./components/about-streamlined.css";
+
+const RotundaProjects = lazy(
+  () => import("./components/ui/RotundaProjects.tsx"),
+);
 
 const profile = {
   email: "kishore.barman.dev@gmail.com",
@@ -38,20 +38,29 @@ const profile = {
   linkedin: "https://www.linkedin.com/in/kishore-barman-dev",
   location: "West Bengal, India",
 };
-const openContactIntro = () => {
-  window.dispatchEvent(new Event("portfolio:open-contact-intro"));
+
+const ACCENT_HEX = {
+  lime: "#84e84c",
+  blue: "#82caff",
+  amber: "#ffd089",
+  pink: "#e6a8dc",
 };
-const scrollToSection = (target, { showContactIntro = false } = {}) => {
-  if (showContactIntro) openContactIntro();
+
+const scrollToSection = (target) => {
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
+  const behavior = reducedMotion ? "auto" : "smooth";
   window.setTimeout(() => {
+    if (target === "#top") {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
     document.querySelector(target)?.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior,
       block: "start",
     });
-  }, 80);
+  }, 60);
 };
 const projects = [
   {
@@ -342,71 +351,6 @@ const education = [
     note: "Built a strong academic foundation across Mathematics, Science and English.",
   },
 ];
-const achievements = [
-  {
-    title: "C Programming Basics",
-    issuer: "Simplilearn SkillUp",
-    label: "Certificate",
-    kind: "certificate",
-    tone: "green",
-    description:
-      "Completed a course covering programming concepts, operators, loops, arrays and functions.",
-    tags: ["C", "Programming", "Problem solving"],
-    href: "https://lnkd.in/p/d-gMM5ur",
-  },
-  {
-    title: "DDTA Diploma",
-    issuer: "Computer Training Centre",
-    label: "Diploma",
-    kind: "diploma",
-    tone: "amber",
-    description:
-      "Completed a Diploma in Digital Techniques & Applications with practical computer knowledge.",
-    tags: ["DDTA", "Office", "Computer"],
-    href: "https://lnkd.in/p/dPGRsjhD",
-  },
-  {
-    title: "HTML & CSS",
-    issuer: "Frontend Development",
-    label: "Course",
-    kind: "course",
-    tone: "blue",
-    description:
-      "Learned HTML5, CSS3, Flexbox, Grid, responsive design and modern interface development.",
-    tags: ["HTML", "CSS", "Responsive design"],
-  },
-  {
-    title: "MedBand X1",
-    issuer: "Healthcare Innovation",
-    label: "Innovation",
-    kind: "innovation",
-    tone: "green",
-    description:
-      "Created a smart wearable healthcare concept integrating biosensors and emergency response.",
-    tags: ["IoT", "Healthcare", "AI"],
-    href: "https://github.com/Kishorebca-1/Medband_X1",
-  },
-  {
-    title: "Academic Excellence",
-    issuer: "Inspiria Knowledge Campus",
-    label: "Award",
-    kind: "award",
-    tone: "amber",
-    description:
-      "Recognized for strong academic performance and continued learning.",
-    tags: ["BCA", "Academic", "Excellence"],
-  },
-  {
-    title: "Hackathon",
-    issuer: "Team Participation",
-    label: "Event",
-    kind: "event",
-    tone: "blue",
-    description:
-      "Participated in collaborative coding competitions focused on developing innovative solutions.",
-    tags: ["Hackathon", "Teamwork", "Innovation"],
-  },
-];
 const achievementStats = [
   { value: "36", label: "Certificates", icon: Award },
   { value: "7", label: "Projects", icon: Code2 },
@@ -414,14 +358,67 @@ const achievementStats = [
   { value: "2+", label: "Years Learning", icon: GraduationCap },
 ];
 
+const NAV_LINKS = [
+  ["#top", "Home"],
+  ["#about", "About"],
+  ["#skills", "Skills"],
+  ["#projects", "Projects"],
+  ["#certificates", "Certificates"],
+  ["#contact", "Contact"],
+];
+
 function Header() {
   const [open, setOpen] = useState(false);
   const [activeHash, setActiveHash] = useState(() => window.location.hash || "#top");
+
   useEffect(() => {
     const updateActiveHash = () => setActiveHash(window.location.hash || "#top");
     window.addEventListener("hashchange", updateActiveHash);
     return () => window.removeEventListener("hashchange", updateActiveHash);
   }, []);
+
+  useEffect(() => {
+    const sectionIds = ["about", "skills", "projects", "certificates", "contact"];
+    let frameId = 0;
+
+    const computeActive = () => {
+      frameId = 0;
+      const scrollY = window.scrollY;
+      const viewportBottom = scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      if (docHeight - viewportBottom < 48) {
+        setActiveHash("#contact");
+        return;
+      }
+
+      const offset = Math.max(260, Math.round(window.innerHeight * 0.3));
+      let current = "#top";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = `#${id}`;
+        }
+      }
+      setActiveHash(current);
+    };
+
+    const onScroll = () => {
+      if (frameId) return;
+      frameId = window.requestAnimationFrame(computeActive);
+    };
+
+    computeActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frameId) window.cancelAnimationFrame(frameId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event) => {
@@ -430,20 +427,18 @@ function Header() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open]);
-  const links = [
-    ["#top", "Home"],
-    ["#about", "About"],
-    ["#skills", "Skills"],
-    ["#projects", "Projects"],
-    ["#certificates", "Certificates"],
-    ["#contact", "Contact"],
-  ];
+
   return (
     <header className="site-header">
       <a
         href="#top"
         className="brand"
-        onClick={() => setOpen(false)}
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(false);
+          setActiveHash("#top");
+          scrollToSection("#top");
+        }}
         aria-label="Kishore Barman home"
       >
         <Code2 className="brand-code" size={29} strokeWidth={3} />
@@ -466,15 +461,17 @@ function Header() {
         aria-label="Main navigation"
         className={open ? "main-nav nav-open" : "main-nav"}
       >
-        {links.map(([to, label]) => {
+        {NAV_LINKS.map(([to, label]) => {
           const active = activeHash === to;
           return (
             <a
               key={to}
               href={to}
+              aria-current={active ? "location" : undefined}
               onClick={() => {
                 setOpen(false);
-                scrollToSection(to, { showContactIntro: to === "#contact" });
+                setActiveHash(to);
+                scrollToSection(to);
               }}
               className={`nav-link ${active ? "active" : ""}`}
             >
@@ -483,12 +480,26 @@ function Header() {
           );
         })}
         <span className="nav-mobile-cta">
-          <a href="#contact" onClick={() => { setOpen(false); scrollToSection("#contact", { showContactIntro: true }); }}>
+          <a
+            href="#contact"
+            onClick={() => {
+              setOpen(false);
+              setActiveHash("#contact");
+              scrollToSection("#contact");
+            }}
+          >
             Hire Me <ArrowUpRight size={15} />
           </a>
         </span>
       </nav>
-      <a className="header-cta" href="#contact" onClick={() => scrollToSection("#contact", { showContactIntro: true })}>
+      <a
+        className="header-cta"
+        href="#contact"
+        onClick={() => {
+          setActiveHash("#contact");
+          scrollToSection("#contact");
+        }}
+      >
         Hire Me <ArrowUpRight size={16} />
       </a>
       <span
@@ -499,14 +510,6 @@ function Header() {
   );
 }
 function Footer() {
-  const links = [
-    ["#top", "Home"],
-    ["#about", "About"],
-    ["#skills", "Skills"],
-    ["#projects", "Projects"],
-    ["#certificates", "Certificates"],
-    ["#contact", "Contact"],
-  ];
   const scrollToTop = () => {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -529,8 +532,8 @@ function Footer() {
           </span>
         </a>
         <nav className="footer-nav" aria-label="Footer navigation">
-          {links.map(([to, label]) => (
-            <a key={to} href={to} onClick={() => scrollToSection(to, { showContactIntro: to === "#contact" })}>{label}</a>
+          {NAV_LINKS.map(([to, label]) => (
+            <a key={to} href={to} onClick={() => scrollToSection(to)}>{label}</a>
           ))}
         </nav>
         <div className="footer-actions">
@@ -585,9 +588,9 @@ function PageHeading({ eyebrow, index, title, accent, description }) {
   return (
     <div className="page-heading">
       <Eyebrow index={index}>{eyebrow}</Eyebrow>
-      <h1>
+      <h2>
         {title} <span className="text-accent">{accent}</span>
-      </h1>
+      </h2>
       {description && <p>{description}</p>}
     </div>
   );
@@ -786,7 +789,7 @@ function About() {
       <section className="education-section">
         <div className="section-top">
           <div>
-            <Eyebrow index="02">WHERE I’VE BEEN LEARNING</Eyebrow>
+            <Eyebrow index="01.1">WHERE I’VE BEEN LEARNING</Eyebrow>
             <h2>
               Education <span className="text-accent">timeline.</span>
             </h2>
@@ -816,7 +819,7 @@ function About() {
       <section className="hobbies-section" id="hobbies">
         <div className="section-top">
           <div>
-            <Eyebrow index="03">LIFE OUTSIDE THE CODE</Eyebrow>
+            <Eyebrow index="01.2">LIFE OUTSIDE THE CODE</Eyebrow>
             <h2>
               My <span className="text-accent">hobbies.</span>
             </h2>
@@ -918,8 +921,12 @@ function Work() {
         const fallback = showcaseCard(project);
         const finalImages =
           previewImages.length > 0 ? previewImages : [fallback];
+        const resolvedHex =
+          project.tint || ACCENT_HEX[project.accent] || ACCENT_HEX.lime;
         return {
           ...project,
+          accent: resolvedHex,
+          tint: resolvedHex,
           previews: resolvedPreviews,
           previewImages: finalImages,
           previewSrc: finalImages[0] || fallback,
@@ -931,29 +938,37 @@ function Work() {
   return (
     <div id="projects" className="page-width inner-page">
       <PageHeading
-        index="02"
+        index="03"
         eyebrow="A COLLECTION OF BUILDS & EXPERIMENTS"
         title="Work in"
         accent="progress."
         description="A growing collection of learning projects, small experiments and ideas brought to life."
       />
-      <RotundaProjects
-        projects={rotundaProjects}
-        onOpenProject={(project) => {
-          if (!project?.n) return;
-          const folderEl = document.getElementById(
-            `project-folder-${project.n}`,
-          );
-          if (!folderEl) return;
-          folderEl.scrollIntoView({ behavior: "smooth", block: "center" });
-          window.setTimeout(() => {
-            const trigger = folderEl.querySelector('[aria-expanded="false"]');
-            if (trigger instanceof HTMLElement) {
-              trigger.click();
-            }
-          }, 450);
-        }}
-      />
+      <Suspense
+        fallback={
+          <div className="rotunda-loading" role="status">
+            Loading 3D project showcase…
+          </div>
+        }
+      >
+        <RotundaProjects
+          projects={rotundaProjects}
+          onOpenProject={(project) => {
+            if (!project?.n) return;
+            const folderEl = document.getElementById(
+              `project-folder-${project.n}`,
+            );
+            if (!folderEl) return;
+            folderEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            window.setTimeout(() => {
+              const trigger = folderEl.querySelector('[aria-expanded="false"]');
+              if (trigger instanceof HTMLElement) {
+                trigger.click();
+              }
+            }, 450);
+          }}
+        />
+      </Suspense>
       <div className="work-filter-row">
         <span className="mono">07 PROJECTS · CLICK ANY FOLDER TO INSPECT</span>
         <span className="work-filter">
@@ -1032,52 +1047,14 @@ function Work() {
 }
 
 function Achievements() {
-  const defaultSlides = achievements.map((item, idx) => ({
-    title: item.title,
-    caption: item.description,
-    palette: ["alpine", "dawn", "dusk", "mist"][idx % 4],
-    seed: (idx + 1) * 11,
-    date: `${item.label} · ${item.issuer}`,
-    href: item.href || profile.linkedin,
-    tags: item.tags,
-  }));
-
-  const [slides, setSlides] = useState(defaultSlides);
-  const [selectedPost, setSelectedPost] = useState(null);
-
-  useEffect(() => {
-    const feedUrl =
-      import.meta.env.VITE_LINKEDIN_FEED_URL || "/linkedin-posts.json";
-    let active = true;
-    fetch(feedUrl)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !Array.isArray(data) || data.length === 0) return;
-        setSlides(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!selectedPost) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") setSelectedPost(null);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [selectedPost]);
-
   return (
     <div id="certificates" className="page-width inner-page achievements-page">
       <PageHeading
         index="04"
-        eyebrow="MILESTONES & LINKEDIN POSTS"
-        title="Achievements &"
-        accent="LinkedIn feed."
-        description="Click any polaroid print to pop open the full LinkedIn post. Posts load automatically from your LinkedIn feed."
+        eyebrow="CERTIFICATES & MILESTONES"
+        title="Certificates &"
+        accent="achievements."
+        description="Verified certificates, coursework, and milestones across full-stack development, cloud, and AI. Explore the interactive showcase or filter the archive below."
       />
       <section className="achievement-stats" aria-label="Achievement summary">
         {achievementStats.map((item, index) => {
@@ -1095,66 +1072,6 @@ function Achievements() {
         })}
       </section>
       <CertificatesSection />
-      {selectedPost &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            className="ffl-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedPost.title || "LinkedIn Post"}
-            onClick={() => setSelectedPost(null)}
-          >
-            <button
-              type="button"
-              className="ffl-modal-close"
-              aria-label="Close LinkedIn post"
-              onClick={() => setSelectedPost(null)}
-            >
-              ×
-            </button>
-            <div
-              className="ffl-modal-panel linkedin-post-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {selectedPost.image ? (
-                <img
-                  src={selectedPost.image}
-                  alt={selectedPost.alt || selectedPost.title || ""}
-                  className="linkedin-post-image"
-                />
-              ) : null}
-              <div className="linkedin-post-body">
-                <span className="pp-links-kicker">
-                  {selectedPost.date || "LINKEDIN POST"}
-                </span>
-                <h3>{selectedPost.title}</h3>
-                <p>{selectedPost.caption}</p>
-                {Array.isArray(selectedPost.tags) &&
-                selectedPost.tags.length > 0 ? (
-                  <div className="pp-tech-stack">
-                    {selectedPost.tags.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="linkedin-post-actions">
-                  <a
-                    href={selectedPost.href || profile.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="pp-link-pill pp-link-pill-primary"
-                  >
-                    <Linkedin size={16} />
-                    <span>View on LinkedIn</span>
-                    <ArrowUpRight size={15} />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
     </div>
   );
 }
@@ -1164,7 +1081,7 @@ function Skills() {
   return (
     <div id="skills" className="page-width inner-page">
       <PageHeading
-        index="03"
+        index="02"
         eyebrow="SKILLS & AREAS OF FOCUS"
         title="My current"
         accent="toolkit."
@@ -1217,15 +1134,22 @@ function Skills() {
 
 function Contact() {
   const handleSendMessage = async ({ name, email, message }) => {
+    const serviceId =
+      import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_wkka0hd";
+    const templateId =
+      import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_atk5sep";
+    const publicKey =
+      import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "HZSa1DLJrshermGDI";
+
     const response = await fetch(
       "https://api.emailjs.com/api/v1.0/email/send",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          service_id: "service_wkka0hd",
-          template_id: "template_atk5sep",
-          user_id: "HZSa1DLJrshermGDI",
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
           template_params: {
             name: name.trim(),
             email: email.trim(),
@@ -1236,7 +1160,12 @@ function Contact() {
       },
     );
     if (!response.ok) {
-      throw new Error(`EmailJS responded with ${response.status}`);
+      const detail = await response.text().catch(() => "");
+      throw new Error(
+        detail
+          ? `Unable to send message (${response.status}): ${detail}`
+          : `Unable to send message (HTTP ${response.status})`,
+      );
     }
   };
 
@@ -1253,48 +1182,29 @@ function Contact() {
         <div className="contact-form-wrap">
           <PaperPlane
             to="Kishore"
-            accent="#4ade80"
+            accent="#15803d"
             watermark={false}
             onSubmit={handleSendMessage}
           />
         </div>
         <aside className="contact-aside">
-          <div className="contact-info-card">
-            <span className="mono">FIND ME HERE</span>
-            <h3>
-              Open to new
-              <br />
-              <span className="text-accent">conversations.</span>
-            </h3>
-            <p>
-              Currently open to internships, collaborations, and good questions
-              about tech.
-            </p>
-            <a className="contact-email" href={`mailto:${profile.email}`}>
-              <AtSign size={16} />
+          <HolographicBusinessCard />
+          <div className="contact-socials" style={{ marginTop: "4px" }}>
+            <a href={`mailto:${profile.email}`}>
+              <AtSign size={15} />
               {profile.email}
               <ArrowUpRight size={14} />
             </a>
-            <div className="contact-socials">
-              <a href={profile.github} target="_blank" rel="noreferrer">
-                <Github />
-                GitHub
-                <ArrowUpRight size={14} />
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                <Linkedin />
-                LinkedIn
-                <ArrowUpRight size={14} />
-              </a>
-            </div>
-          </div>
-          <div className="contact-location">
-            <MapPin size={16} />
-            <div>
-              <span className="mono">BASED IN</span>
-              <b>{profile.location}</b>
-            </div>
-            <span className="location-globe">◎</span>
+            <a href={profile.github} target="_blank" rel="noreferrer">
+              <Github size={15} />
+              GitHub
+              <ArrowUpRight size={14} />
+            </a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer">
+              <Linkedin size={15} />
+              LinkedIn
+              <ArrowUpRight size={14} />
+            </a>
           </div>
         </aside>
       </section>
@@ -1305,10 +1215,8 @@ function Contact() {
 export default function App() {
   return (
     <Shell>
-      <main className="single-page-portfolio">
-        <Suspense fallback={<div className="route-loading" role="status">Loading portfolio…</div>}>
-          <HomePage profile={profile} />
-        </Suspense>
+      <main id="top" className="single-page-portfolio">
+        <HomePage profile={profile} />
         <About />
         <Skills />
         <Work />

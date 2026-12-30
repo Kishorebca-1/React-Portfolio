@@ -36,5 +36,21 @@ function localPreviewApi(env) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  return { plugins: [react(), localPreviewApi(env)] };
+  return {
+    plugins: [react(), localPreviewApi(env)],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return;
+            if (id.includes("three")) return "vendor-three";
+            if (id.includes("framer-motion") || id.includes("/motion/") || id.includes("\\motion\\")) {
+              return "vendor-motion";
+            }
+            if (id.includes("lucide-react")) return "vendor-lucide";
+          },
+        },
+      },
+    },
+  };
 });

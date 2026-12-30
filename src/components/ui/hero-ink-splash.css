@@ -1,0 +1,90 @@
+/* Standalone pure-CSS styles for HeroInkSplash (no Tailwind utilities required) */
+
+.hero-ink-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100svh;
+  background: var(--bg, #070b16);
+  color: var(--ink, #f0f2eb);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+.hero-ink-splash-top {
+  width: min(1240px, calc(100% - 48px));
+  margin-inline: auto;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hero-ink-splash-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  font-family: var(--mono, "DM Mono", ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(240, 242, 235, 0.72);
+}
+
+.hero-ink-splash-slash {
+  color: var(--lime, #b4ff39);
+}
+
+.hero-ink-splash-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+.hero-ink-splash-svg {
+  width: min(100%, 1180px);
+  height: auto;
+  max-height: 72svh;
+  overflow: visible;
+  font-family: "Inter", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.hero-ink-splash-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--mono, "DM Mono", ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(240, 242, 235, 0.42);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .hero-ink-splash-top {
+    width: calc(100% - 32px);
+    height: 60px;
+  }
+
+  .hero-ink-splash-roles {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+}

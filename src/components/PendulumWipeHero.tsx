@@ -836,7 +836,7 @@ export function PendulumWipeHero({
             </button>
           </div>
         </header>
-        <h1
+        <h2
           className="pwh-head"
           style={{
             fontSize: fs ? fs.toFixed(2) + "px" : "11cqw",
@@ -844,8 +844,8 @@ export function PendulumWipeHero({
           }}
         >
           {lines(list[idx]).map((l, i) => (
-            // The entrance runs on the lines, never on the h1, so its end state
-            // can't wipe the h1's translateY(-50%) centring.
+            // The entrance runs on the lines, never on the heading, so its end state
+            // can't wipe the heading's translateY(-50%) centring.
             <span
               key={i}
               className="pwh-line pwh-in"
@@ -854,7 +854,7 @@ export function PendulumWipeHero({
               {l}
             </span>
           ))}
-        </h1>
+        </h2>
         <div className="pwh-foot pwh-fade">
           <p className="pwh-tagline">{tagline}</p>
           <a

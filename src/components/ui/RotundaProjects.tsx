@@ -20,11 +20,22 @@ export interface RotundaProject {
 
 export interface RotundaProjectsProps {
   projects: RotundaProject[];
-  onOpenProject: (project: any) => void;
+  onOpenProject: (project: RotundaProject) => void;
   className?: string;
 }
 
 const DEFAULT_ACCENT = '#f5b864';
+const HEX_COLOR_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+function resolveProjectAccent(project?: RotundaProject | null): string {
+  if (project?.tint && HEX_COLOR_RE.test(project.tint.trim())) {
+    return project.tint.trim();
+  }
+  if (project?.accent && HEX_COLOR_RE.test(project.accent.trim())) {
+    return project.accent.trim();
+  }
+  return DEFAULT_ACCENT;
+}
 const TIERS_COUNT = 12;
 const PANELS_PER_TIER = 14;
 const TOTAL_SCREENS = TIERS_COUNT * PANELS_PER_TIER; // 168 screens
@@ -129,7 +140,7 @@ function drawFullBleedScreen(
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
-  const accent = project.accent || DEFAULT_ACCENT;
+  const accent = resolveProjectAccent(project);
 
   ctx.fillStyle = '#090c12';
   ctx.fillRect(0, 0, width, height);
@@ -184,7 +195,8 @@ function drawFullBleedScreen(
 function loadScreenTexture(
   project: RotundaProject,
   imageUrl: string | undefined,
-  maxAnisotropy: number
+  maxAnisotropy: number,
+  isDisposed: () => boolean
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   drawFullBleedScreen(canvas, project, null);
@@ -195,23 +207,16 @@ function loadScreenTexture(
   texture.needsUpdate = true;
 
   if (imageUrl) {
-    const tryLoad = (useCors: boolean) => {
-      const img = new Image();
-      if (useCors && !imageUrl.startsWith('data:')) {
-        img.crossOrigin = 'anonymous';
-      }
-      img.onload = () => {
-        drawFullBleedScreen(canvas, project, img);
-        texture.needsUpdate = true;
-      };
-      img.onerror = () => {
-        if (useCors && !imageUrl.startsWith('data:')) {
-          tryLoad(false);
-        }
-      };
-      img.src = imageUrl;
+    const img = new Image();
+    if (!imageUrl.startsWith('data:')) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.onload = () => {
+      if (isDisposed()) return;
+      drawFullBleedScreen(canvas, project, img);
+      texture.needsUpdate = true;
     };
-    tryLoad(true);
+    img.src = imageUrl;
   }
 
   return texture;
@@ -381,18 +386,18 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
 }) => {
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const reticleRef = useRef<HTMLDivElement | null>(null);
+  const isInViewRef = useRef<boolean>(false);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [hoveredProject, setHoveredProject] = useState<RotundaProject | null>(null);
-  const [reticlePos, setReticlePos] = useState<{ x: number; y: number; visible: boolean }>({
-    x: 0,
-    y: 0,
-    visible: false,
-  });
   const [fps, setFps] = useState<number>(60);
   const [depthMeters, setDepthMeters] = useState<number>(28.1);
   const [isAtFloor, setIsAtFloor] = useState<boolean>(false);
+
+  const lastDepthStrRef = useRef<string>('28.1');
+  const lastAtFloorRef = useRef<boolean>(false);
 
   const activeIndexRef = useRef<number>(0);
   const selectedIndexRef = useRef<number | null>(null);
@@ -586,7 +591,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     const haloMaterials: THREE.MeshBasicMaterial[] = [];
     const panels: PanelData[] = [];
 
-    const initialAccent = projectsRef.current[0]?.accent || DEFAULT_ACCENT;
+    const initialAccent = resolveProjectAccent(projectsRef.current[0]);
     const accentColor = new THREE.Color(initialAccent);
 
     for (let tier = 0; tier < TIERS_COUNT; tier++) {
@@ -648,22 +653,42 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
+    const domElem = renderer.domElement;
+
     const onPointerDown = (e: PointerEvent) => {
       isDraggingRef.current = true;
       dragStartXRef.current = e.clientX;
       dragTravelRef.current = 0;
       velocityRef.current = 0;
+      if (domElem.setPointerCapture) {
+        try {
+          domElem.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore capture failure
+        }
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect();
+      const rect = domElem.getBoundingClientRect();
       const localX = e.clientX - rect.left;
       const localY = e.clientY - rect.top;
+      const inside =
+        localX >= 0 && localX <= rect.width && localY >= 0 && localY <= rect.height;
 
-      setReticlePos({ x: localX, y: localY, visible: true });
+      if (reticleRef.current) {
+        if (inside) {
+          reticleRef.current.style.transform = `translate3d(${localX}px, ${localY}px, 0) translate(-50%, -50%)`;
+          reticleRef.current.style.opacity = '1';
+        } else {
+          reticleRef.current.style.opacity = '0';
+        }
+      }
 
-      parallaxRef.current.x = (localX / rect.width - 0.5) * 2;
-      parallaxRef.current.y = (localY / rect.height - 0.5) * 2;
+      if (inside) {
+        parallaxRef.current.x = (localX / rect.width - 0.5) * 2;
+        parallaxRef.current.y = (localY / rect.height - 0.5) * 2;
+      }
 
       if (isDraggingRef.current) {
         const dx = e.clientX - dragStartXRef.current;
@@ -672,6 +697,14 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
         const deltaRot = dx * 0.0045;
         targetRotationRef.current += deltaRot;
         velocityRef.current = deltaRot;
+        return;
+      }
+
+      if (!inside) {
+        if (hoveredPanelRef.current !== null) {
+          hoveredPanelRef.current = null;
+          setHoveredProject(null);
+        }
         return;
       }
 
@@ -696,7 +729,9 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     };
 
     const onPointerLeave = () => {
-      setReticlePos((prev) => ({ ...prev, visible: false }));
+      if (reticleRef.current) {
+        reticleRef.current.style.opacity = '0';
+      }
       hoveredPanelRef.current = null;
       setHoveredProject(null);
     };
@@ -704,9 +739,16 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     const onPointerUp = (e: PointerEvent) => {
       if (!isDraggingRef.current) return;
       isDraggingRef.current = false;
+      if (domElem.hasPointerCapture?.(e.pointerId)) {
+        try {
+          domElem.releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore release failure
+        }
+      }
 
       if (dragTravelRef.current < 6) {
-        const rect = renderer.domElement.getBoundingClientRect();
+        const rect = domElem.getBoundingClientRect();
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
@@ -752,22 +794,57 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (selectedIndexRef.current !== null) {
+          handleHangBack();
+        }
+        return;
+      }
+
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+
+      const runway = runwayRef.current;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const isFocusedInside = Boolean(runway && activeEl && runway.contains(activeEl));
+
+      if (!isFocusedInside) {
+        // Do not hijack when another interactive widget or section has focus
+        if (activeEl && activeEl !== document.body && activeEl !== document.documentElement) {
+          return;
+        }
+        if (!isInViewRef.current || !runway) return;
+        const rect = runway.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        if (rect.top > vh * 0.5 || rect.bottom < vh * 0.5) {
+          return;
+        }
+      }
+
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         rotateToProject(activeIndexRef.current + 1, selectedIndexRef.current !== null);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         rotateToProject(activeIndexRef.current - 1, selectedIndexRef.current !== null);
-      } else if (e.key === 'Escape') {
-        handleHangBack();
       }
     };
 
-    const domElem = renderer.domElement;
     domElem.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove);
+    domElem.addEventListener('pointermove', onPointerMove);
     domElem.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('pointerup', onPointerUp);
+    domElem.addEventListener('pointerup', onPointerUp);
+    domElem.addEventListener('pointercancel', onPointerUp);
     domElem.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKeyDown);
 
@@ -785,6 +862,9 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     resizeObserver.observe(container);
 
     let rafId = 0;
+    let isRunning = false;
+    let isInView = true;
+    let isTabVisible = !document.hidden;
     let frameCount = 0;
     let lastFpsTime = performance.now();
 
@@ -795,6 +875,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     const floorTintTarget = new THREE.Color();
 
     const animate = () => {
+      if (!isRunning) return;
       rafId = requestAnimationFrame(animate);
 
       frameCount++;
@@ -816,9 +897,16 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
       }
 
       const depth = Math.max(0, (1 - nextProg) * 28.1);
-      setDepthMeters(depth);
+      const depthStr = depth.toFixed(1);
+      if (depthStr !== lastDepthStrRef.current) {
+        lastDepthStrRef.current = depthStr;
+        setDepthMeters(Number(depthStr));
+      }
       const floorReached = nextProg >= 0.85;
-      setIsAtFloor(floorReached);
+      if (floorReached !== lastAtFloorRef.current) {
+        lastAtFloorRef.current = floorReached;
+        setIsAtFloor(floorReached);
+      }
 
       if (!isDraggingRef.current && Math.abs(velocityRef.current) > 0.0001) {
         targetRotationRef.current += velocityRef.current;
@@ -887,7 +975,9 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
       // Subtle floor tint shift toward active project accent when pulled out
       if (hasSelection) {
         const activeProj = projectsRef.current[activeIndexRef.current];
-        floorTintTarget.set(activeProj?.accent || DEFAULT_ACCENT).lerp(floorNeutral, 0.72);
+        floorTintTarget
+          .set(resolveProjectAccent(activeProj))
+          .lerp(floorNeutral, 0.72);
         floorMat.color.lerp(floorTintTarget, 0.06);
       } else {
         floorMat.color.lerp(floorNeutral, 0.06);
@@ -896,15 +986,58 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
       renderer.render(scene, camera);
     };
 
-    animate();
+    const startLoop = () => {
+      if (isRunning || !isInView || !isTabVisible) return;
+      isRunning = true;
+      frameCount = 0;
+      lastFpsTime = performance.now();
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const stopLoop = () => {
+      if (!isRunning) return;
+      isRunning = false;
+      cancelAnimationFrame(rafId);
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isInView = entry.isIntersecting;
+        isInViewRef.current = isInView;
+        if (isInView && isTabVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0 }
+    );
+    intersectionObserver.observe(runwayRef.current || container);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isInView && isTabVisible) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver.disconnect();
       domElem.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
+      domElem.removeEventListener('pointermove', onPointerMove);
       domElem.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('pointerup', onPointerUp);
+      domElem.removeEventListener('pointerup', onPointerUp);
+      domElem.removeEventListener('pointercancel', onPointerUp);
       domElem.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
 
@@ -936,6 +1069,9 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     const panels = panelsRef.current;
     if (!panels.length || !projects.length) return;
 
+    let disposed = false;
+    const isDisposed = () => disposed;
+
     const oldTextures = sharedTexturesRef.current;
     const pool = new Map<string, THREE.CanvasTexture>();
 
@@ -943,7 +1079,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
       const key = `${proj.n}::${imageUrl || 'fallback'}`;
       let tex = pool.get(key);
       if (!tex) {
-        tex = loadScreenTexture(proj, imageUrl, maxAnisotropyRef.current);
+        tex = loadScreenTexture(proj, imageUrl, maxAnisotropyRef.current, isDisposed);
         pool.set(key, tex);
       }
       return tex;
@@ -959,41 +1095,44 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
       const tex = getOrCreateTexture(proj, imgUrl);
       p.screenMat.map = tex;
       p.screenMat.needsUpdate = true;
-      p.haloMat.color.set(proj.accent || DEFAULT_ACCENT);
+      p.haloMat.color.set(resolveProjectAccent(proj));
     });
 
     sharedTexturesRef.current = Array.from(pool.values());
     oldTextures.forEach((t) => t.dispose());
+
+    return () => {
+      disposed = true;
+    };
   }, [projects]);
 
   const selectedProject =
     selectedIndex !== null ? projects[selectedIndex] : null;
   const activeProject = projects[activeIndex] || projects[0];
-  const activeAccent = activeProject?.accent || DEFAULT_ACCENT;
   const formattedCount = String(projects.length).padStart(2, '0');
 
   return (
     <div ref={runwayRef} className={`rotunda-runway ${className}`}>
-      <div className="rotunda-sticky">
+      <div className="rotunda-sticky" tabIndex={-1}>
         <div ref={mountRef} className="rotunda-mount" />
         <div className="rotunda-scrim" />
 
         {/* Custom Circular Reticle Cursor */}
-        {reticlePos.visible && (
-          <div
-            className={`rotunda-reticle ${hoveredProject ? 'is-hovered' : ''}`}
-            style={{ left: reticlePos.x, top: reticlePos.y }}
-          >
-            <div className="rotunda-reticle-ring">
-              <span className="rotunda-reticle-dot" />
-            </div>
-            {hoveredProject && (
-              <span className="rotunda-reticle-pill">
-                {selectedProject?.n === hoveredProject.n ? 'Step inside' : 'Pull out'}
-              </span>
-            )}
+        <div
+          ref={reticleRef}
+          className={`rotunda-reticle ${hoveredProject ? 'is-hovered' : ''}`}
+          style={{ opacity: 0 }}
+          aria-hidden="true"
+        >
+          <div className="rotunda-reticle-ring">
+            <span className="rotunda-reticle-dot" />
           </div>
-        )}
+          {hoveredProject && (
+            <span className="rotunda-reticle-pill">
+              {selectedProject?.n === hoveredProject.n ? 'Step inside' : 'Pull out'}
+            </span>
+          )}
+        </div>
 
         {/* Top-left: Concentric ring SVG + Kishore Studio */}
         <div className="rotunda-brand">
@@ -1023,7 +1162,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
         <nav aria-label="Rotunda project index" className="rotunda-index">
           {projects.map((proj, idx) => {
             const isActive = idx === activeIndex;
-            const accent = proj.accent || DEFAULT_ACCENT;
+            const accent = resolveProjectAccent(proj);
             return (
               <button
                 key={`${proj.n}-${proj.name}`}
@@ -1060,7 +1199,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
               return (
                 <>
                   <div className="rotunda-caption-index">
-                    <span style={{ color: p.accent || DEFAULT_ACCENT }}>{p.n}</span>
+                    <span style={{ color: resolveProjectAccent(p) }}>{p.n}</span>
                     <span className="rotunda-caption-rule" />
                     <span>{formattedCount}</span>
                   </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "../../lib/utils.js";
+import { cn } from "../../lib/utils";
 
 export type PaperPlaneData = { name: string; email: string; message: string };
 
@@ -413,7 +413,7 @@ function drawLetter(cv: HTMLCanvasElement, W: number, H: number, dpr: number, d:
     sy = pad * 0.8;
   c.fillStyle = "#fff";
   c.fillRect(sx - 3, sy - 3, sw + 6, sh + 6);
-  c.fillStyle = accent;
+  c.fillStyle = "#15803d";
   c.fillRect(sx, sy, sw, sh);
   c.fillStyle = "rgba(255,255,255,.92)";
   c.beginPath();
@@ -655,7 +655,7 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
 
 /* ── component ─────────────────────────────────────────────────────────── */
 
-type Phase = "write" | "folding" | "sent";
+type Phase = "write" | "sending" | "folding" | "sent";
 
 export function PaperPlane({
   to = "Mouse",
@@ -691,9 +691,23 @@ export function PaperPlane({
       return;
     }
     setErr("");
+    if (onSubmit) {
+      setPhase("sending");
+      try {
+        await onSubmit(data);
+      } catch (submitErr) {
+        const msg =
+          submitErr instanceof Error && submitErr.message
+            ? submitErr.message
+            : "Could not send your letter right now. Please try again.";
+        setErr(msg);
+        setShake((s) => s + 1);
+        setPhase("write");
+        return;
+      }
+    }
     const card = cardRef.current;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    Promise.resolve(onSubmit?.(data)).catch(() => {});
     if (!card || reduced) {
       setPhase("sent");
       return;
@@ -714,32 +728,33 @@ export function PaperPlane({
   };
 
   const css = `
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap');
-.${sc2}{--ac:${accent};font-family:Geist,ui-sans-serif,system-ui,sans-serif;container-type:inline-size}
+.${sc2}{--ac:${accent};--ac-paper:#15803d;--ac-ink:#166534;font-family:Geist,ui-sans-serif,system-ui,sans-serif;container-type:inline-size}
 .${sc2} .pp-slot{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:440/560}
 .${sc2} .pp-paper{position:absolute;inset:0;display:flex;flex-direction:column;padding:9% 9% 7%;background:#fbf9f4;color:#1d2433;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 24px 50px -28px rgba(40,30,10,.45),0 2px 6px rgba(40,30,10,.08);
   background-image:repeating-linear-gradient(transparent 0 29px,rgba(60,90,160,.13) 29px 30px);background-position:0 calc(30% - 9px);background-size:100% 100%}
 .${sc2} .pp-paper[data-hide]{visibility:hidden}
 .${sc2} .pp-paper[data-shake]{animation:${sc2}sh .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes ${sc2}sh{20%{transform:translateX(-8px) rotate(-.6deg)}50%{transform:translateX(7px) rotate(.5deg)}80%{transform:translateX(-3px)}}
-.${sc2} .pp-meta{font-family:"Geist Mono",ui-monospace,monospace;font-size:clamp(9px,2.6cqw,11.5px);letter-spacing:.06em;color:rgba(30,30,40,.45);line-height:1.6}
-.${sc2} .pp-stamp{position:absolute;right:9%;top:6.5%;width:16%;aspect-ratio:1/1.2;background:var(--ac);outline:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;color:#fff;font-size:clamp(7px,2cqw,9px);font-weight:600;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(3deg)}
+.${sc2} .pp-meta{font-family:"Geist Mono",ui-monospace,monospace;font-size:clamp(9px,2.6cqw,11.5px);letter-spacing:.06em;color:rgba(30,30,40,.68);line-height:1.6}
+.${sc2} .pp-stamp{position:absolute;right:9%;top:6.5%;width:16%;aspect-ratio:1/1.2;background:var(--ac-paper);outline:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;color:#ffffff;font-size:clamp(7px,2cqw,9px);font-weight:600;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(3deg)}
 .${sc2} .pp-stamp svg{width:46%}
 .${sc2} .pp-dear{margin-top:auto;margin-bottom:0;font-family:Caveat,"Segoe Print",cursive;font-weight:600;font-size:clamp(24px,7cqw,31px);line-height:30px}
 .${sc2} .pp-msg{all:unset;display:block;width:100%;flex:1;min-height:0;margin-top:0;font-family:Caveat,"Segoe Print",cursive;font-weight:500;font-size:clamp(20px,5.8cqw,25.5px);line-height:30px;color:#1d2433;resize:none;white-space:pre-wrap;overflow:auto}
-.${sc2} .pp-msg::placeholder{color:rgba(29,36,51,.32)}
+.${sc2} .pp-msg::placeholder{color:rgba(29,36,51,.48)}
 .${sc2} .pp-row{display:flex;gap:10px;margin-top:10px}
-.${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:36px;border-bottom:1.5px dashed rgba(29,36,51,.22);font-size:14px;color:#1d2433;padding:0 2px;transition:border-color .2s}
-.${sc2} .pp-in::placeholder{color:rgba(29,36,51,.38)}
-.${sc2} .pp-in:focus{border-bottom-color:var(--ac)}
+.${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:36px;border-bottom:1.5px dashed rgba(29,36,51,.28);font-size:14px;color:#1d2433;padding:0 2px;transition:border-color .2s}
+.${sc2} .pp-in::placeholder{color:rgba(29,36,51,.52)}
+.${sc2} .pp-in:focus{border-bottom-color:var(--ac-paper)}
 .${sc2} .pp-msg:focus-visible{outline:none}
 .${sc2} .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.${sc2} .pp-err{font-size:12.5px;color:var(--ac);min-height:1em}
-.${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:999px;background:#1d2433;color:#fbf9f4;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 10px 20px -10px rgba(29,36,51,.7);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s}
-.${sc2} .pp-send:hover{transform:translateY(-2px);background:color-mix(in oklab,#1d2433,var(--ac) 22%)}
-.${sc2} .pp-send:hover svg{transform:translate(3px,-3px) rotate(-6deg)}
+.${sc2} .pp-err{font-size:12.5px;font-weight:500;color:var(--ac-ink);min-height:1em;line-height:1.35}
+.${sc2} .pp-err[data-visible="true"]{padding:4px 8px;border-radius:6px;background:rgba(21,128,61,.1);border:1px solid rgba(21,128,61,.28)}
+.${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:999px;background:#1d2433;color:#fbf9f4;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 10px 20px -10px rgba(29,36,51,.7);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s,opacity .2s}
+.${sc2} .pp-send:disabled{opacity:.7;cursor:wait}
+.${sc2} .pp-send:hover:not(:disabled){transform:translateY(-2px);background:color-mix(in oklab,#1d2433,var(--ac-paper) 28%)}
+.${sc2} .pp-send:hover:not(:disabled) svg{transform:translate(3px,-3px) rotate(-6deg)}
 .${sc2} .pp-send svg{width:18px;height:18px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.${sc2} .pp-send:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.${sc2} .pp-send:focus-visible{outline:2px solid var(--ac-paper);outline-offset:3px}
 .${sc2} .pp-sent{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:10%;border-radius:22px;background:color-mix(in oklab,var(--ac),#fff 92%);color:#1d2433;box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--ac),transparent 75%);animation:${sc2}in .7s cubic-bezier(.2,.9,.2,1) both}
 .dark .${sc2} .pp-sent,.${sc2}.dark .pp-sent{background:color-mix(in oklab,var(--ac),#111 88%);color:#f4f1ea}
 @keyframes ${sc2}in{from{opacity:0;transform:scale(.94) translateY(10px)}}
@@ -791,11 +806,20 @@ export function PaperPlane({
               <input className="pp-in" type="email" aria-label="Your email" placeholder="you@email.com" value={data.email} onChange={(e) => setData({ ...data, email: e.target.value })} autoComplete="email" />
             </div>
             <div className="pp-foot">
-              <span className="pp-err" role="alert">
+              <span
+                className="pp-err"
+                role="alert"
+                aria-live="assertive"
+                data-visible={err ? "true" : "false"}
+              >
                 {err}
               </span>
-              <button type="submit" className="pp-send" disabled={phase === "folding"}>
-                Fold &amp; send
+              <button
+                type="submit"
+                className="pp-send"
+                disabled={phase === "sending" || phase === "folding"}
+              >
+                {phase === "sending" ? "Sending…" : "Fold & send"}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
                   <path d="M2.5 11.5L21 3.5l-6 17-3.6-6.8z" />
                   <path d="M11.4 13.7L21 3.5" />

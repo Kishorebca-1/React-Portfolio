@@ -1,0 +1,102 @@
+/* Scoped pure-CSS styles for LanyardBadge (zero Tailwind dependency) */
+
+.lyd-root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lyd-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+
+.lyd-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  outline: none;
+  border-radius: 14px;
+}
+
+.lyd-card:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bg, #070b16),
+    0 0 0 4px var(--lime, #b4ff39);
+}
+
+.lyd-default-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.lyd-abs {
+  position: absolute;
+}
+
+.lyd-abs-clip {
+  position: absolute;
+  overflow: hidden;
+}
+
+.lyd-flip-btn {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #2a2d42);
+  background: rgba(11, 16, 28, 0.84);
+  color: var(--ink, #f0f2eb);
+  font-family: var(--mono, "DM Mono", ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.lyd-flip-btn:hover {
+  border-color: rgba(180, 255, 57, 0.6);
+  background: rgba(180, 255, 57, 0.1);
+  color: var(--lime, #b4ff39);
+  transform: translateY(-1px);
+}
+
+.lyd-flip-btn:focus-visible {
+  outline: 2px solid var(--lime, #b4ff39);
+  outline-offset: 2px;
+}
+
+.lyd-flip-icon {
+  flex-shrink: 0;
+  transition: transform 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyd-flip-btn,
+  .lyd-flip-icon {
+    transition: none;
+  }
+}

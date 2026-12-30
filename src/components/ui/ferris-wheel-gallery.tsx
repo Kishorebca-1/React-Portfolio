@@ -39,6 +39,7 @@ export interface FerrisWheelGalleryProps
 const TURN_MS = 650;
 const SWAY_MS = 340;
 const RIM_LIGHTS = 24;
+const MAX_VISIBLE_GONDOLAS = 10;
 const SWING_KEYFRAMES = [0, -2.6, 0, 1.7, 0, -0.9, 0, 0.35, 0];
 const DRAG_THRESHOLD_PX = 6;
 const WHEEL_COOLDOWN_MS = 280;
@@ -146,8 +147,21 @@ export function FerrisWheelGallery({
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
 
-  const stepAngle = useMemo(() => (count > 0 ? 360 / count : 0), [count]);
+  // Paginate visible gondolas around the active page (max 10 per wheel) so items never overlap on the rim
+  const currentPage = Math.floor(currentIndex / MAX_VISIBLE_GONDOLAS);
+  const pageStart = currentPage * MAX_VISIBLE_GONDOLAS;
+  const visibleItems = useMemo(
+    () => items.slice(pageStart, pageStart + MAX_VISIBLE_GONDOLAS),
+    [items, pageStart]
+  );
+  const localCount = visibleItems.length;
+  const localCurrentIndex = currentIndex - pageStart;
+  const stepAngle = useMemo(
+    () => (localCount > 0 ? 360 / localCount : 0),
+    [localCount]
+  );
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const wheelRef = useRef<HTMLDivElement | null>(null);
   const gondolaAnchorRefs = useRef<Array<HTMLDivElement | null>>([]);
   const gondolaSwayRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -156,7 +170,7 @@ export function FerrisWheelGallery({
   const captionRef = useRef<HTMLDivElement | null>(null);
 
   const wheelAngleRef = useRef<number>(
-    count > 0 ? -(currentIndex * (360 / count)) : 0
+    localCount > 0 ? -(localCurrentIndex * (360 / localCount)) : 0
   );
   const activeIndexRef = useRef<number>(currentIndex);
   const rafRef = useRef<number | null>(null);
@@ -192,7 +206,7 @@ export function FerrisWheelGallery({
       if (wheelRef.current) {
         wheelRef.current.style.transform = `rotate(${angle}deg)`;
       }
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < localCount; i++) {
         const anchor = gondolaAnchorRefs.current[i];
         if (anchor) {
           anchor.style.transform = `translate(-50%, -50%) rotate(${-angle}deg)`;
@@ -203,13 +217,15 @@ export function FerrisWheelGallery({
         }
       }
     },
-    [count]
+    [localCount]
   );
 
-  // Initial transform paint
+  // Initial & page-change transform paint
   useEffect(() => {
+    gondolaAnchorRefs.current.length = localCount;
+    gondolaSwayRefs.current.length = localCount;
     applyWheelTransform(wheelAngleRef.current, 0);
-  }, [applyWheelTransform]);
+  }, [applyWheelTransform, currentPage, localCount]);
 
   useEffect(() => {
     return () => {
@@ -228,39 +244,45 @@ export function FerrisWheelGallery({
 
   const triggerDetailCrossfade = useCallback(() => {
     if (reducedMotion) return;
-    if (previousRef.current) {
-      previousRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+    const animateFresh = (
+      el: HTMLElement | null,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions
+    ) => {
+      if (!el) return;
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(keyframes, options);
+    };
+
+    animateFresh(previousRef.current, [{ opacity: 1 }, { opacity: 0 }], {
+      duration: 320,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    animateFresh(
+      photoRef.current,
+      [
+        { opacity: 0, transform: "scale(1.03)" },
+        { opacity: 1, transform: "scale(1)" },
+      ],
+      {
+        duration: 380,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      }
+    );
+    animateFresh(
+      captionRef.current,
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      {
         duration: 320,
         easing: "ease-out",
         fill: "forwards",
-      });
-    }
-    if (photoRef.current) {
-      photoRef.current.animate(
-        [
-          { opacity: 0, transform: "scale(1.03)" },
-          { opacity: 1, transform: "scale(1)" },
-        ],
-        {
-          duration: 380,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-        }
-      );
-    }
-    if (captionRef.current) {
-      captionRef.current.animate(
-        [
-          { opacity: 0, transform: "translateY(6px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        {
-          duration: 320,
-          easing: "ease-out",
-          fill: "forwards",
-        }
-      );
-    }
+      }
+    );
   }, [reducedMotion]);
 
   const animateToAngle = useCallback(
@@ -334,43 +356,59 @@ export function FerrisWheelGallery({
     ]
   );
 
+  const computeTargetAngle = useCallback(
+    (fromGlobal: number, toGlobal: number, explicitDelta?: number) => {
+      const fromPage = Math.floor(fromGlobal / MAX_VISIBLE_GONDOLAS);
+      const toPage = Math.floor(toGlobal / MAX_VISIBLE_GONDOLAS);
+      const toPageStart = toPage * MAX_VISIBLE_GONDOLAS;
+      const toLocalCount = Math.min(MAX_VISIBLE_GONDOLAS, count - toPageStart);
+      const toStep = toLocalCount > 0 ? 360 / toLocalCount : 0;
+      const toLocalIdx = toGlobal - toPageStart;
+
+      if (fromPage === toPage) {
+        const fromLocalIdx = fromGlobal - toPageStart;
+        const deltaSteps =
+          explicitDelta !== undefined
+            ? explicitDelta
+            : shortestDelta(fromLocalIdx, toLocalIdx, toLocalCount);
+        return wheelAngleRef.current - deltaSteps * toStep;
+      }
+
+      const targetAngle = -(toLocalIdx * toStep);
+      const dir = explicitDelta !== undefined ? Math.sign(explicitDelta) : toGlobal > fromGlobal ? 1 : -1;
+      wheelAngleRef.current = targetAngle + dir * toStep;
+      return targetAngle;
+    },
+    [count]
+  );
+
   // Sync controlled `active` prop changes
   useEffect(() => {
     if (!isControlled || count === 0) return;
     if (currentIndex !== activeIndexRef.current) {
-      const deltaSteps = shortestDelta(
-        activeIndexRef.current,
-        currentIndex,
-        count
-      );
-      const targetAngle = wheelAngleRef.current - deltaSteps * stepAngle;
+      const targetAngle = computeTargetAngle(activeIndexRef.current, currentIndex);
       animateToAngle(targetAngle, currentIndex, false);
     }
-  }, [animateToAngle, count, currentIndex, isControlled, stepAngle]);
+  }, [animateToAngle, computeTargetAngle, count, currentIndex, isControlled]);
 
   const goToIndex = useCallback(
     (nextIndex: number) => {
       if (count === 0) return;
       const normalized = normalizeIndex(nextIndex, count);
-      const deltaSteps = shortestDelta(
-        activeIndexRef.current,
-        normalized,
-        count
-      );
-      const targetAngle = wheelAngleRef.current - deltaSteps * stepAngle;
+      const targetAngle = computeTargetAngle(activeIndexRef.current, normalized);
       animateToAngle(targetAngle, normalized, true);
     },
-    [animateToAngle, count, stepAngle]
+    [animateToAngle, computeTargetAngle, count]
   );
 
   const stepBy = useCallback(
     (delta: number) => {
       if (count === 0) return;
       const nextIndex = normalizeIndex(activeIndexRef.current + delta, count);
-      const targetAngle = wheelAngleRef.current - delta * stepAngle;
+      const targetAngle = computeTargetAngle(activeIndexRef.current, nextIndex, delta);
       animateToAngle(targetAngle, nextIndex, true);
     },
-    [animateToAngle, count, stepAngle]
+    [animateToAngle, computeTargetAngle, count]
   );
 
   // Autoplay timer
@@ -411,22 +449,29 @@ export function FerrisWheelGallery({
     [onFocusCapture]
   );
 
-  const handleWheel = useCallback(
-    (e: React.WheelEvent<HTMLDivElement>) => {
-      if (count <= 1) return;
-      const dominant =
-        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  // Non-passive native wheel listener — only intercepts horizontal swipe or Shift+wheel
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || count <= 1) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (!isHorizontal && !e.shiftKey) return;
+
+      const dominant = isHorizontal ? e.deltaX : e.deltaY;
       if (Math.abs(dominant) < 12) return;
 
+      e.preventDefault();
       const now = performance.now();
       if (now - lastWheelEventRef.current < WHEEL_COOLDOWN_MS) return;
       lastWheelEventRef.current = now;
 
-      e.preventDefault();
       stepBy(dominant > 0 ? 1 : -1);
-    },
-    [count, stepBy]
-  );
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [count, stepBy]);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -471,13 +516,14 @@ export function FerrisWheelGallery({
       drag.pointerId = null;
       setIsDragging(false);
 
-      if (!drag.moved || count <= 1) return;
+      if (!drag.moved || localCount <= 1) return;
       const rawSteps = Math.round(-wheelAngleRef.current / stepAngle);
       const snappedAngle = -rawSteps * stepAngle;
-      const snappedIndex = normalizeIndex(rawSteps, count);
-      animateToAngle(snappedAngle, snappedIndex, true);
+      const snappedLocalIndex = normalizeIndex(rawSteps, localCount);
+      const snappedGlobalIndex = pageStart + snappedLocalIndex;
+      animateToAngle(snappedAngle, snappedGlobalIndex, true);
     },
-    [animateToAngle, count, stepAngle]
+    [animateToAngle, localCount, pageStart, stepAngle]
   );
 
   if (count === 0) {
@@ -514,9 +560,9 @@ export function FerrisWheelGallery({
           </div>
 
           <div
+            ref={stageRef}
             className="fwg-stage"
             data-dragging={isDragging ? "true" : "false"}
-            onWheel={handleWheel}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={finishDrag}
@@ -552,10 +598,11 @@ export function FerrisWheelGallery({
                 );
               })}
 
-              {/* Spokes & upright counter-rotated gondolas */}
-              {items.map((item, idx) => {
-                const itemAngle = idx * stepAngle;
-                const isActive = idx === currentIndex;
+              {/* Spokes & upright counter-rotated gondolas (windowed to <= 10 per wheel) */}
+              {visibleItems.map((item, localIdx) => {
+                const globalIdx = pageStart + localIdx;
+                const itemAngle = localIdx * stepAngle;
+                const isActive = globalIdx === currentIndex;
                 const rad = ((itemAngle - 90) * Math.PI) / 180;
                 const leftPct = 50 + 50 * Math.cos(rad);
                 const topPct = 50 + 50 * Math.sin(rad);
@@ -571,7 +618,7 @@ export function FerrisWheelGallery({
 
                     <div
                       ref={(el) => {
-                        gondolaAnchorRefs.current[idx] = el;
+                        gondolaAnchorRefs.current[localIdx] = el;
                       }}
                       className="fwg-gondola-anchor"
                       data-active={isActive ? "true" : "false"}
@@ -582,7 +629,7 @@ export function FerrisWheelGallery({
                     >
                       <div
                         ref={(el) => {
-                          gondolaSwayRefs.current[idx] = el;
+                          gondolaSwayRefs.current[localIdx] = el;
                         }}
                         className="fwg-gondola-sway"
                       >
@@ -596,7 +643,7 @@ export function FerrisWheelGallery({
                           aria-current={isActive ? "true" : undefined}
                           onClick={() => {
                             if (!dragRef.current.moved) {
-                              goToIndex(idx);
+                              goToIndex(globalIdx);
                             }
                           }}
                         >

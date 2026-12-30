@@ -1,90 +1,140 @@
-/* Palette sampled from the original Personal_Portfolio theme. */
+/* Unified lime/emerald palette & button tokens for React-Portfolio. */
 :root {
   --bg: #070b16;
-  --panel: #171929;
-  --panel2: #121b2b;
-  --line: #2a2d42;
-  --lime: #58d64d;
-  --green: #58d64d;
-  --yellow: #ffc83d;
+  --panel: #131826;
+  --panel2: #101522;
+  --line: #252c3f;
+  --ink: #f0f2eb;
   --muted: #9aa1b5;
+  --lime: #84e84c;
+  --green: #58d64d;
+  --emerald: #10b981;
+  --accent: #84e84c;
+  --accent-color: #84e84c;
+  --accent-strong: #58d64d;
+  --accent-glow: rgba(132, 232, 76, 0.24);
+  --accent-gradient: linear-gradient(105deg, #22c55e 0%, #84e84c 100%);
+  --accent-gradient-hover: linear-gradient(105deg, #34d399 0%, #a3f76b 100%);
+  --yellow: #ffc83d;
+  --focus-ring: 0 0 0 3px rgba(132, 232, 76, 0.42);
 }
+
 .site-header {
-  background: rgba(15, 17, 35, 0.94);
+  background: rgba(11, 16, 30, 0.92);
 }
-.header-cta,
-.nav-mobile-cta a {
-  background: linear-gradient(105deg, #00d98b, #79ffab);
-}
-.header-cta:hover {
-  background: linear-gradient(105deg, #21e89a, #8affb5);
-}
-.button-primary {
-  background: #58d64d;
-  color: #070b16;
-}
+
 .text-accent,
 .eyebrow-index {
-  color: #58d64d;
+  color: var(--accent-color);
 }
-.home-author-hero {
-  --color-ea-page: #070b16;
-  --color-ea-accent: #58d64d;
-  --color-ea-ink: #fff;
-  --color-ea-muted: #9aa1b5;
-  --color-ea-paper: #171929;
-  background-color: transparent !important;
+
+/* Unified primary & pill button polish */
+.header-cta,
+.nav-mobile-cta a,
+.home-cta-primary,
+.button-primary {
+  background: var(--accent-gradient);
+  color: #07120c;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  min-height: 44px;
+  font-weight: 750;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
-.home-profile-kicker i {
-  background-color: #58d64d;
+
+.header-cta:hover,
+.nav-mobile-cta a:hover,
+.home-cta-primary:hover,
+.button-primary:hover {
+  background: var(--accent-gradient-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px var(--accent-glow);
 }
-.home-profile-copy h2 span,
-.home-profile-stats strong {
-  color: #58d64d;
+
+.button-secondary {
+  border-radius: 999px;
+  min-height: 44px;
+  padding-inline: 20px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
 }
-.home-profile-primary {
-  background: linear-gradient(105deg, #00d98b, #79ffab);
-  color: #071610;
+
+.button-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: rgba(132, 232, 76, 0.08);
 }
-.home-profile-primary:hover {
-  background: linear-gradient(105deg, #21e89a, #8affb5);
+
+.soc-pill {
+  border-radius: 999px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.home-profile-secondary:hover,
-.home-profile-socials a:hover {
-  border-color: #58d64d;
-  color: #58d64d;
+
+.soc-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(132, 232, 76, 0.45);
 }
-.home-profile-socials a:hover {
-  background: #58d64d10;
+
+.soc-pill.is-active {
+  border-color: var(--accent-color);
+  box-shadow: 0 6px 18px rgba(132, 232, 76, 0.16);
 }
-.home-profile-stats article {
-  background: #171929;
-  border-color: #2a2d42;
+
+.header-cta:focus-visible,
+.nav-mobile-cta a:focus-visible,
+.nav-link:focus-visible,
+.mobile-toggle:focus-visible,
+.home-cta-primary:focus-visible,
+.home-cta-ghost:focus-visible,
+.home-cta-icon:focus-visible,
+.button:focus-visible,
+.soc-pill:focus-visible,
+.pp-link-pill:focus-visible,
+.contact-socials a:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring);
 }
-/* Draw the grid on each page canvas, above its base fill and beneath its content. */
+
+/* Draw the subtle grid on the page canvas, above its base fill and beneath its content. */
 html,
 body,
 #root {
-  background-color: #070b16 !important;
+  background-color: var(--bg);
 }
+
 body {
-  background-image: none !important;
+  background-image: none;
 }
+
 body:before {
-  display: none !important;
+  display: none;
 }
+
 main {
   position: relative;
   isolation: isolate;
-  background-color: #070b16 !important;
-  background-image: linear-gradient(
-      rgba(255, 255, 255, 0.04) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-  background-size: 45px 45px !important;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 45px 45px;
   background-attachment: fixed;
 }
+
 .inner-page {
-  background: transparent !important;
+  background: transparent;
 }

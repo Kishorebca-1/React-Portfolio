@@ -21,6 +21,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -41,6 +42,7 @@ import {
 } from "motion/react";
 import type { MotionStyle, Transition } from "motion/react";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import "./ui/elias-letter.css";
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array<string | false | null | undefined>) =>
@@ -3796,6 +3798,93 @@ const Elias = ({
           <HeroSection />
         </main>
       </LazyMotion>
+    </EliasContext.Provider>
+  );
+};
+
+export const EliasLetter = ({
+  letter,
+  className,
+  started = true,
+}: {
+  letter: EliasLetter;
+  className?: string;
+  started?: boolean;
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() =>
+    typeof document === "undefined"
+      ? true
+      : document.visibilityState === "visible",
+  );
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+
+    const handleVisibility = () => {
+      setTabVisible(document.visibilityState === "visible");
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  const value = useMemo<EliasContextValue>(
+    () => ({
+      BRAND: { name: "", href: "#top" },
+      NAV_LINKS: { left: [], right: [] },
+      NAV_CTA: undefined,
+      NAV_STATUS: { label: "", detail: "" },
+      NAME: { first: "", last: "" },
+      INTRO: { roles: [], headline: [], description: "" },
+      IMAGES: { portrait: undefined },
+      BOOKS: [],
+      BOOK_CARD: { href: "#projects", open: "", close: "", folio: "01" },
+      LETTER: letter,
+      SOCIAL_LINKS: [],
+      MOTION: {
+        ...DEFAULT_MOTION,
+        delays: { ...DEFAULT_MOTION.delays, pad: 0.2 },
+      },
+      SPLASH: DEFAULT_SPLASH,
+      REDUCED: undefined,
+    }),
+    [letter],
+  );
+
+  const onScreen = inView && tabVisible;
+
+  return (
+    <EliasContext.Provider value={value}>
+      <IntroContext.Provider value={started}>
+        <OnScreenContext.Provider value={onScreen}>
+          <LazyMotion features={domAnimation}>
+            <div
+              ref={containerRef}
+              className={cn("ea-letter-standalone", className)}
+            >
+              <TomorrowLetter />
+            </div>
+          </LazyMotion>
+        </OnScreenContext.Provider>
+      </IntroContext.Provider>
     </EliasContext.Provider>
   );
 };

@@ -249,9 +249,9 @@ export function SkillsOrbitCarousel({
     return () => window.clearInterval(timer);
   }, [isHovered, isPaused, filteredItems.length]);
 
-  // ArrowLeft / ArrowRight keyboard navigation
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+  // Scoped ArrowLeft / ArrowRight keyboard navigation when the carousel has focus
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -263,14 +263,15 @@ export function SkillsOrbitCarousel({
         return;
       }
       if (e.key === "ArrowRight") {
+        e.preventDefault();
         handleNext();
       } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
         handlePrev();
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleNext, handlePrev]);
+    },
+    [handleNext, handlePrev]
+  );
 
   const angleStep = ringItems.length > 0 ? 360 / ringItems.length : 0;
   const formatIndex = (n: number) => String(n + 1).padStart(2, "0");
@@ -279,19 +280,20 @@ export function SkillsOrbitCarousel({
   return (
     <div
       ref={containerRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
       className={`soc-root soc-bp-${responsive.breakpoint} ${className}`.trim()}
     >
       {/* Top Filter & Search Bar */}
       <div className="soc-toolbar">
         <div
           className="soc-categories"
-          role="tablist"
+          role="group"
           aria-label="Filter skills by category"
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedCategory === "All"}
+            aria-pressed={selectedCategory === "All"}
             className={`soc-pill ${selectedCategory === "All" ? "is-active" : ""}`}
             onClick={() => handleSelectCategory("All")}
           >
@@ -307,8 +309,7 @@ export function SkillsOrbitCarousel({
               <button
                 key={cat}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
+                aria-pressed={isSelected}
                 className={`soc-pill ${isSelected ? "is-active" : ""}`}
                 onClick={() => handleSelectCategory(cat)}
               >
@@ -559,7 +560,7 @@ export function SkillsOrbitCarousel({
           <div className="soc-bottom-bar">
             <div
               className="soc-dots"
-              role="tablist"
+              role="group"
               aria-label="Skills on current orbit ring"
             >
               {ringItems.map((item, idx) => {
@@ -568,8 +569,7 @@ export function SkillsOrbitCarousel({
                   <button
                     key={item.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isDotActive}
+                    aria-pressed={isDotActive}
                     aria-label={`Select ${item.name}`}
                     title={item.name}
                     className={`soc-dot ${isDotActive ? "is-active" : ""}`}

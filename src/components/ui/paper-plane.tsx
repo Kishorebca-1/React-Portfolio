@@ -735,7 +735,7 @@ export function PaperPlane({
 .${sc2} .pp-paper[data-hide]{visibility:hidden}
 .${sc2} .pp-paper[data-shake]{animation:${sc2}sh .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes ${sc2}sh{20%{transform:translateX(-8px) rotate(-.6deg)}50%{transform:translateX(7px) rotate(.5deg)}80%{transform:translateX(-3px)}}
-.${sc2} .pp-meta{font-family:"Geist Mono",ui-monospace,monospace;font-size:clamp(9px,2.6cqw,11.5px);letter-spacing:.06em;color:rgba(30,30,40,.68);line-height:1.6}
+.${sc2} .pp-meta{max-width:72%;font-family:"Geist Mono",ui-monospace,monospace;font-size:clamp(9px,2.6cqw,11.5px);letter-spacing:.06em;color:rgba(30,30,40,.68);line-height:1.6}
 .${sc2} .pp-stamp{position:absolute;right:9%;top:6.5%;width:16%;aspect-ratio:1/1.2;background:var(--ac-paper);outline:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;color:#ffffff;font-size:clamp(7px,2cqw,9px);font-weight:600;letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(3deg)}
 .${sc2} .pp-stamp svg{width:46%}
 .${sc2} .pp-dear{margin-top:clamp(18px,6cqw,34px);margin-bottom:0;font-family:Caveat,"Segoe Print",cursive;font-weight:600;font-size:clamp(24px,7cqw,31px);line-height:30px}
@@ -760,6 +760,11 @@ export function PaperPlane({
   .${sc2} .pp-slot{aspect-ratio:auto;min-height:420px}
   .${sc2} .pp-row{flex-direction:column;gap:6px}
   .${sc2} .pp-in{min-height:40px}
+}
+@media (max-height: 500px) and (orientation: landscape){
+  .${sc2} .pp-slot{aspect-ratio:auto;min-height:360px}
+  .${sc2} .pp-paper{padding:20px 22px 16px}
+  .${sc2} .pp-dear{margin-top:16px}
 }
 @media (pointer: coarse){
   .${sc2} .pp-send,.${sc2} .pp-again{min-height:44px}

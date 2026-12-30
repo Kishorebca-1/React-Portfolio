@@ -526,6 +526,21 @@
   }
 }
 
+@media (max-width: 400px) {
+  .fwg-hub {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .fwg-hub-count {
+    font-size: 0.95rem;
+  }
+
+  .fwg-hub-label {
+    font-size: 0.5rem;
+  }
+}
+
 @media (pointer: coarse), (max-width: 860px) {
   .fwg-icon-btn {
     width: 44px;

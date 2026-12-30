@@ -117,6 +117,18 @@
   border-bottom-color: rgba(255, 255, 255, 0.85);
 }
 
+@media (max-width: 960px) {
+  .rotunda-telemetry {
+    gap: 10px;
+    padding: 6px 12px;
+  }
+
+  .rotunda-telemetry-readout {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
 @media (max-width: 720px) {
   .rotunda-brand {
     top: 12px;
@@ -291,6 +303,16 @@
   line-height: 0.96;
   color: #f6f4ef;
   margin: 6px 0 10px;
+}
+
+@media (max-width: 380px) {
+  .rotunda-caption-title {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+
+  .rotunda-descent-title {
+    font-size: 22px;
+  }
 }
 
 .rotunda-caption-desc {
@@ -731,7 +753,11 @@
 
 @media (max-width: 720px) {
   .rotunda-fs-backdrop {
-    padding: 10px;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
   }
 
   .rotunda-fs-shell {
@@ -781,6 +807,25 @@
   .rotunda-fs-btn {
     padding: 0 11px;
     font-size: 12.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .rotunda-fs-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .rotunda-fs-nav,
+  .rotunda-fs-links {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rotunda-fs-nav .rotunda-fs-btn,
+  .rotunda-fs-links .rotunda-fs-btn {
+    flex: 1 1 0;
   }
 }
 

@@ -660,8 +660,30 @@ export default function GlassFolder({
   );
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [entered, setEntered] = React.useState(!appear);
+  const [availWidth, setAvailWidth] = React.useState<number | null>(null);
 
-  const k = width / W;
+  React.useEffect(() => {
+    const parent = rootRef.current?.parentElement;
+    if (!parent) return;
+
+    const measure = () => {
+      const next = Math.floor(parent.clientWidth);
+      if (next > 0) setAvailWidth(next);
+    };
+    measure();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(measure);
+      ro.observe(parent);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", measure, { passive: true });
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  const effectiveWidth =
+    availWidth !== null && availWidth > 0 ? Math.min(width, availWidth) : width;
+  const k = effectiveWidth / W;
   const density =
     Math.min(
       1.5,
@@ -823,7 +845,7 @@ export default function GlassFolder({
       data-open={open || undefined}
       data-entered={entered || undefined}
       data-place={labelPlacement}
-      style={{ width, height: (H + HEADROOM) * k, ...style }}
+      style={{ width: effectiveWidth, height: (H + HEADROOM) * k, ...style }}
     >
       <style>{GF_CSS}</style>
       <div
@@ -1115,12 +1137,6 @@ const GF_CSS = `
   -webkit-tap-highlight-color: transparent;
   isolation: isolate;
   max-width: 100%;
-}
-@media (max-width: 380px) {
-  .gf-root {
-    transform: scale(0.84);
-    transform-origin: top center;
-  }
 }
 .gf-root[data-tone="dark"] { --gf-ink: #f5f5f7; --gf-ink-soft: rgba(245, 245, 247, .58); }
 .gf-root:hover, .gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }

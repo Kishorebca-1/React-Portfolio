@@ -193,7 +193,7 @@ export default function HomePage({
           <div className="home-hero-visual">
             <div className="home-hero-lanyard">
               <LanyardBadge
-                height="clamp(450px, 60svh, 540px)"
+                height="clamp(410px, 58svh, 520px)"
                 cardWidth={220}
                 name="Kishore Barman"
                 role="BCA Student & Builder"

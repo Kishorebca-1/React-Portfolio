@@ -196,7 +196,13 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: rgba(226, 248, 236, 0.85);
   cursor: pointer;
+  flex-shrink: 0;
   transition: transform 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.hbc-flip-badge svg {
+  width: 55%;
+  height: 55%;
 }
 
 .hbc-flip-badge:hover,
@@ -444,6 +450,8 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--mm) * 1.6);
+  max-width: 100%;
+  overflow: hidden;
   font-size: calc(var(--mm) * 2.05);
   font-weight: 600;
   color: #1e293b;
@@ -912,6 +920,50 @@
 /* ==========================================================================
    Responsive & Reduced Motion
    ========================================================================== */
+
+/* Narrow phone container safeguards (320px–375px viewports) */
+@container (max-width: 360px) {
+  .hbc-front-main {
+    padding: calc(var(--mm) * 3.6) calc(var(--mm) * 4.4) calc(var(--mm) * 2.8);
+  }
+
+  .hbc-front-strip {
+    padding: calc(var(--mm) * 2.2) calc(var(--mm) * 4.4);
+    gap: calc(var(--mm) * 1.8);
+  }
+
+  .hbc-back-content {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.82fr);
+    gap: calc(var(--mm) * 2.4);
+    padding: calc(var(--mm) * 3.4) calc(var(--mm) * 4.2) calc(var(--mm) * 3.2);
+  }
+
+  .hbc-back-left {
+    gap: calc(var(--mm) * 2.2);
+  }
+
+  .hbc-contact-list {
+    gap: calc(var(--mm) * 1.25);
+  }
+
+  .hbc-flip-badge-back {
+    top: calc(var(--mm) * 2.6);
+    right: calc(var(--mm) * 2.6);
+    width: calc(var(--mm) * 4.4);
+    height: calc(var(--mm) * 4.4);
+  }
+
+  .hbc-back-right {
+    gap: calc(var(--mm) * 1.1);
+    padding-top: calc(var(--mm) * 2.6);
+  }
+
+  .hbc-qr-box {
+    width: calc(var(--mm) * 23.5);
+    height: calc(var(--mm) * 23.5);
+    padding: calc(var(--mm) * 1.1);
+  }
+}
 
 @media (max-width: 480px) {
   .hbc-effect-bar {

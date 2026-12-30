@@ -82,22 +82,36 @@ function getResponsiveConfig(width: number): ResponsiveConfig {
   };
 }
 
-function useResponsive(): ResponsiveConfig {
-  const [config, setConfig] = useState<ResponsiveConfig>(() =>
-    typeof window !== "undefined"
-      ? getResponsiveConfig(window.innerWidth)
-      : getResponsiveConfig(1280)
+function useContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number {
+  const [width, setWidth] = useState<number>(() =>
+    typeof window !== "undefined" ? Math.max(260, window.innerWidth - 32) : 1200
   );
 
   useEffect(() => {
-    const handleResize = () => {
-      setConfig(getResponsiveConfig(window.innerWidth));
-    };
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    const el = ref.current;
+    if (!el) return;
 
-  return config;
+    const update = (next: number) => {
+      if (next > 0) setWidth(Math.floor(next));
+    };
+
+    update(el.clientWidth);
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (entry) update(entry.contentRect.width);
+      });
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+
+    const onResize = () => update(el.clientWidth);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, [ref]);
+
+  return width;
 }
 
 interface SkillGlyphProps {
@@ -141,13 +155,18 @@ export function SkillsOrbitCarousel({
   categories,
   className = "",
 }: SkillsOrbitCarouselProps) {
-  const responsive = useResponsive();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const stageWrapRef = useRef<HTMLDivElement | null>(null);
+  const availableWidth = useContainerWidth(stageWrapRef);
+  const responsive = useMemo(
+    () => getResponsiveConfig(availableWidth),
+    [availableWidth]
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const normalizedCategories = useMemo(() => {
     const seen = new Set<string>();
@@ -209,15 +228,26 @@ export function SkillsOrbitCarousel({
   );
   const localActiveIndex = safeActiveIndex - pageStart;
 
-  const effectiveProfileSize =
+  const baseProfileSize =
     ringItems.length > 10
-      ? Math.max(38, responsive.profileSize - 4)
+      ? Math.max(36, responsive.profileSize - 4)
       : responsive.profileSize;
 
-  const containerRadius = responsive.containerRadius;
-  const stagePad = responsive.breakpoint === "xs" && containerRadius <= 112 ? 14 : 28;
+  const stagePad = availableWidth < 400 ? 14 : 24;
+  const maxRadius = Math.max(
+    84,
+    Math.floor(availableWidth / 2 - baseProfileSize / 2 - stagePad)
+  );
+  const containerRadius = Math.min(responsive.containerRadius, maxRadius);
+  const effectiveProfileSize =
+    containerRadius < 120 ? Math.min(baseProfileSize, 36) : baseProfileSize;
   const stageSize = (containerRadius + effectiveProfileSize / 2 + stagePad) * 2;
   const orbitDiameter = containerRadius * 2;
+  const effectiveCardWidth = Math.min(
+    responsive.cardWidth,
+    Math.max(148, Math.floor(containerRadius * 1.48))
+  );
+  const isNarrowCard = effectiveCardWidth <= 210;
 
   const handleNext = useCallback(() => {
     if (filteredItems.length <= 1) return;
@@ -377,6 +407,7 @@ export function SkillsOrbitCarousel({
       ) : (
         <>
           <div
+            ref={stageWrapRef}
             className="soc-stage-wrap"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -476,13 +507,13 @@ export function SkillsOrbitCarousel({
               {/* Center Active Skill Card */}
               <div
                 className="soc-center-slot"
-                style={{ width: `${responsive.cardWidth}px` }}
+                style={{ width: `${effectiveCardWidth}px` }}
               >
                 <AnimatePresence mode="wait">
                   {activeItem && (
                     <motion.div
                       key={activeItem.id}
-                      className="soc-card"
+                      className={`soc-card ${isNarrowCard ? "is-narrow-card" : ""}`.trim()}
                       initial={{ opacity: 0, scale: 0.9, y: 10 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.92, y: -10 }}

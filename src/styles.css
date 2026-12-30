@@ -814,28 +814,29 @@ button {
   filter: brightness(1.06);
 }
 .pp-links-sheet-fullscreen {
-  padding: 34px;
-  border-radius: 22px;
-  gap: 28px;
+  padding: clamp(18px, 4vw, 34px);
+  border-radius: clamp(16px, 2.5vw, 22px);
+  gap: clamp(16px, 3vw, 28px);
 }
 .pp-links-sheet-fullscreen .pp-links-kicker {
-  font-size: 12px;
-  margin-bottom: 10px;
+  font-size: clamp(10.5px, 1.4vw, 12px);
+  margin-bottom: clamp(6px, 1vw, 10px);
 }
 .pp-links-sheet-fullscreen .pp-links-sheet-head strong {
-  font-size: 30px;
-  margin-bottom: 8px;
+  font-size: clamp(20px, 4vw, 30px);
+  margin-bottom: clamp(6px, 1vw, 8px);
 }
 .pp-links-sheet-fullscreen .pp-links-sheet-head p {
-  font-size: 15px;
+  font-size: clamp(13px, 1.8vw, 15px);
 }
 .pp-links-sheet-fullscreen .pp-links-actions {
-  gap: 12px;
+  gap: clamp(8px, 1.5vw, 12px);
 }
 .pp-links-sheet-fullscreen .pp-link-pill {
-  padding: 15px 18px;
+  padding: clamp(11px, 2vw, 15px) clamp(14px, 2.5vw, 18px);
   border-radius: 12px;
-  font-size: 15px;
+  font-size: clamp(13px, 1.8vw, 15px);
+  min-height: 44px;
 }
 
 .project-folder-list {
@@ -1379,6 +1380,17 @@ button {
 .recognition-section {
   scroll-margin-top: 110px;
 }
+@media (max-width: 1120px) {
+  .main-nav {
+    position: static;
+    left: auto;
+    transform: none;
+    gap: 14px;
+  }
+  .skills-layout {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 1000px) {
   .site-header {
     height: 76px;
@@ -1387,18 +1399,12 @@ button {
   .brand {
     font-size: 25px;
   }
-  .main-nav {
-    gap: 14px;
-  }
   .nav-link {
     font-size: 13px;
   }
   .header-cta {
     padding: 0 20px;
     font-size: 13px;
-  }
-  .skills-layout {
-    grid-template-columns: 1fr;
   }
   .learning-card {
     min-height: 260px;
@@ -1422,6 +1428,25 @@ button {
     display: grid;
     justify-items: center;
     gap: 12px;
+    width: 100%;
+  }
+  .contact-aside > * {
+    width: 100%;
+    max-width: 560px;
+  }
+}
+@media (max-width: 900px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .footer-nav {
+    justify-content: flex-start;
+    gap: 12px 16px;
+  }
+  .footer-actions {
+    justify-self: start;
+    flex-wrap: wrap;
   }
 }
 @media (max-width: 860px) {
@@ -1497,19 +1522,13 @@ button {
     padding: 12px 16px;
   }
 }
-@media (max-width: 700px) {
-  .footer-main {
+@media (max-width: 760px) {
+  .skills-folder-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 8px;
   }
-  .footer-nav {
-    justify-content: flex-start;
-    gap: 12px 16px;
-  }
-  .footer-actions {
-    justify-self: start;
-    flex-wrap: wrap;
-  }
+}
+@media (max-width: 700px) {
   .footer-bottom {
     align-items: flex-start;
     flex-direction: column;
@@ -1584,10 +1603,6 @@ button {
   }
   .project-copy {
     padding: 19px;
-  }
-  .skills-folder-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
   .skills-folder-grid .gf-root {
     transform: scale(0.92);
@@ -1740,7 +1755,7 @@ button {
 .achievements-page .page-heading {
   max-width: 880px;
 }
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .achievement-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1768,9 +1783,14 @@ button {
     letter-spacing: 0.05em;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .achievement-stats {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 400px) {
+  .stack-logo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

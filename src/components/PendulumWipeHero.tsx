@@ -288,7 +288,9 @@ const css =
   ".pwh-fade{animation:pwh-fade .8s ease both}" +
   "@keyframes pwh-fade{from{opacity:0}to{opacity:1}}" +
   "@container (max-width:860px){.pwh-links,.pwh-tool-label{display:none}.pwh-menu{display:inline-flex}}" +
-  "@container (max-width:520px){.pwh-logo{font-size:15px;letter-spacing:.2em}.pwh-tool{padding:0 8px}.pwh-tagline{font-size:14px}}" +
+  "@container (max-width:520px){.pwh-logo{font-size:15px;letter-spacing:.2em}.pwh-tool{padding:0 8px}.pwh-tagline{font-size:13.5px}.pwh-foot{gap:12px}.pwh-cta{height:44px;padding:0 22px;font-size:14px}}" +
+  "@container (max-width:380px){.pwh-tagline{font-size:12.5px;line-height:1.35}.pwh-cta{height:42px;padding:0 18px;font-size:13.5px}}" +
+  "@container (max-height:420px){.pwh-head{top:38%}.pwh-foot{bottom:clamp(12px,3cqh,20px);gap:10px}.pwh-tagline{font-size:12.5px;line-height:1.3}.pwh-cta{height:40px;padding:0 20px;font-size:13.5px}}" +
   "@media (prefers-reduced-motion:reduce){.pwh-in,.pwh-fade{animation:none}.pwh-sheet,.pwh-sheet[data-open=true],.pwh-cta,.pwh-cta svg,.pwh-links a{transition:none}}";
 
 type Fit = { q: number[]; a: number[]; w: number; h: number };
@@ -449,17 +451,17 @@ export function PendulumWipeHero({
       const ctx = document.createElement("canvas").getContext("2d");
       if (!ctx) return;
       ctx.font = "900 100px PwhDisplay, 'Arial Black', sans-serif";
-      const avail = w - 2 * g - 8;
+      const avail = Math.max(180, w - 2 * g - 8);
       const sizeOf = (t: string) => {
         const ls = lines(t);
         let widest = 0;
         for (const l of ls) widest = Math.max(widest, ctx.measureText(l).width);
         const s = Math.max(
-          28,
+          22,
           Math.min(
-            (avail / widest) * 100,
+            (avail / Math.max(1, widest)) * 100,
             w * 0.125,
-            (h * 0.3) / (ls.length * 0.9),
+            (h * 0.28) / (ls.length * 0.9),
           ),
         );
         return { s, w: (widest * s) / 100, h: ls.length * 0.92 * s };

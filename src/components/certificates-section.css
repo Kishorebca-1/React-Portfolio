@@ -353,6 +353,20 @@
   }
 }
 
+@media (max-width: 400px) {
+  .cert-view-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cert-view-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+}
+
 @media (pointer: coarse), (max-width: 860px) {
   .cert-view-btn,
   .cert-cat-pill,

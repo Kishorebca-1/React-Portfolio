@@ -140,9 +140,21 @@
     max-width: 380px;
     margin-inline: auto;
   }
+
+  .about-streamlined__right {
+    width: 100%;
+    max-width: 65ch;
+    margin-inline: auto;
+  }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
+  .about-streamlined__highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
   .about-streamlined__highlights {
     grid-template-columns: 1fr;
   }

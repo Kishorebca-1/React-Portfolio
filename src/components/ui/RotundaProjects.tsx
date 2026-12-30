@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
+import { ChevronLeft, ChevronRight, ExternalLink, Github, X } from 'lucide-react';
 import './rotunda-projects.css';
 
 export interface RotundaProject {
@@ -388,9 +390,14 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const reticleRef = useRef<HTMLDivElement | null>(null);
   const isInViewRef = useRef<boolean>(false);
+  const fullscreenOpenRef = useRef<boolean>(false);
+  const syncLoopRef = useRef<(() => void) | null>(null);
+  const closeFullscreenBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
+  const [fullscreenImageIndex, setFullscreenImageIndex] = useState<number>(0);
   const [hoveredProject, setHoveredProject] = useState<RotundaProject | null>(null);
   const [fps, setFps] = useState<number>(60);
   const [depthMeters, setDepthMeters] = useState<number>(28.1);
@@ -486,6 +493,100 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     selectedPanelRef.current = null;
     setSelectedIndex(null);
   }, []);
+
+  const alignRotundaToProject = useCallback((projectIndex: number) => {
+    const count = projectsRef.current.length;
+    if (count === 0) return;
+    const wrapped = ((projectIndex % count) + count) % count;
+    const floorPanels = panelsRef.current.filter(
+      (p) => p.tier === 0 && p.projectIndex === wrapped
+    );
+    const chosen = floorPanels[0] || panelsRef.current[0];
+    if (chosen) {
+      const desired = chosen.angle;
+      const current = targetRotationRef.current;
+      let diff = (desired - current) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      targetRotationRef.current = current + diff;
+      velocityRef.current = 0;
+      selectedPanelRef.current = chosen;
+    }
+    activeIndexRef.current = wrapped;
+    selectedIndexRef.current = wrapped;
+    setActiveIndex(wrapped);
+    setSelectedIndex(wrapped);
+  }, []);
+
+  const openFullscreenPreview = useCallback(
+    (projectIndex: number, imageIdx = 0) => {
+      const count = projectsRef.current.length;
+      if (count === 0) return;
+      const wrapped = ((projectIndex % count) + count) % count;
+      if (reticleRef.current) {
+        reticleRef.current.style.opacity = '0';
+      }
+      hoveredPanelRef.current = null;
+      setHoveredProject(null);
+      setFullscreenImageIndex(Math.max(0, imageIdx));
+      setFullscreenIndex(wrapped);
+    },
+    []
+  );
+
+  const closeFullscreenPreview = useCallback(() => {
+    setFullscreenIndex(null);
+  }, []);
+
+  const stepFullscreenProject = useCallback(
+    (delta: number) => {
+      const count = projectsRef.current.length;
+      if (count === 0) return;
+      setFullscreenIndex((prev) => {
+        const base = prev ?? activeIndexRef.current;
+        const next = ((base + delta) % count + count) % count;
+        alignRotundaToProject(next);
+        return next;
+      });
+      setFullscreenImageIndex(0);
+    },
+    [alignRotundaToProject]
+  );
+
+  // Pause 3D rAF loop, lock page scroll, and wire keyboard navigation while full-screen preview is open
+  useEffect(() => {
+    const isOpen = fullscreenIndex !== null;
+    fullscreenOpenRef.current = isOpen;
+    syncLoopRef.current?.();
+
+    if (!isOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeFullscreenBtnRef.current?.focus();
+
+    const onFullscreenKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Esc' || e.code === 'Escape') {
+        e.preventDefault();
+        closeFullscreenPreview();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepFullscreenProject(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepFullscreenProject(-1);
+      }
+    };
+
+    window.addEventListener('keydown', onFullscreenKeyDown, true);
+    document.addEventListener('keydown', onFullscreenKeyDown, true);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onFullscreenKeyDown, true);
+      document.removeEventListener('keydown', onFullscreenKeyDown, true);
+    };
+  }, [fullscreenIndex, closeFullscreenPreview, stepFullscreenProject]);
 
   // Scroll progress tracking
   useEffect(() => {
@@ -760,24 +861,21 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
         if (hits.length > 0) {
           const pIdx = hits[0].object.userData.panelIndex as number;
           const hitPanel = panels[pIdx];
-          if (selectedPanelRef.current === hitPanel) {
-            const proj = projectsRef.current[hitPanel.projectIndex];
-            if (proj) onOpenProjectRef.current(proj);
-          } else {
-            const desired = hitPanel.angle;
-            const current = targetRotationRef.current;
-            let diff = (desired - current) % (Math.PI * 2);
-            if (diff > Math.PI) diff -= Math.PI * 2;
-            if (diff < -Math.PI) diff += Math.PI * 2;
-            targetRotationRef.current = current + diff;
-            velocityRef.current = 0;
+          const desired = hitPanel.angle;
+          const current = targetRotationRef.current;
+          let diff = (desired - current) % (Math.PI * 2);
+          if (diff > Math.PI) diff -= Math.PI * 2;
+          if (diff < -Math.PI) diff += Math.PI * 2;
+          targetRotationRef.current = current + diff;
+          velocityRef.current = 0;
 
-            activeIndexRef.current = hitPanel.projectIndex;
-            setActiveIndex(hitPanel.projectIndex);
-            selectedIndexRef.current = hitPanel.projectIndex;
-            selectedPanelRef.current = hitPanel;
-            setSelectedIndex(hitPanel.projectIndex);
-          }
+          activeIndexRef.current = hitPanel.projectIndex;
+          setActiveIndex(hitPanel.projectIndex);
+          selectedIndexRef.current = hitPanel.projectIndex;
+          selectedPanelRef.current = hitPanel;
+          setSelectedIndex(hitPanel.projectIndex);
+
+          openFullscreenPreview(hitPanel.projectIndex, hitPanel.imageIndex);
         }
       }
     };
@@ -794,6 +892,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (fullscreenOpenRef.current) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -987,7 +1086,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
     };
 
     const startLoop = () => {
-      if (isRunning || !isInView || !isTabVisible) return;
+      if (isRunning || !isInView || !isTabVisible || fullscreenOpenRef.current) return;
       isRunning = true;
       frameCount = 0;
       lastFpsTime = performance.now();
@@ -1000,17 +1099,22 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
       cancelAnimationFrame(rafId);
     };
 
+    const syncLoop = () => {
+      if (isInView && isTabVisible && !fullscreenOpenRef.current) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+    syncLoopRef.current = syncLoop;
+
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
         isInView = entry.isIntersecting;
         isInViewRef.current = isInView;
-        if (isInView && isTabVisible) {
-          startLoop();
-        } else {
-          stopLoop();
-        }
+        syncLoop();
       },
       { threshold: 0 }
     );
@@ -1018,17 +1122,14 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
-      if (isInView && isTabVisible) {
-        startLoop();
-      } else {
-        stopLoop();
-      }
+      syncLoop();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    startLoop();
+    syncLoop();
 
     return () => {
+      syncLoopRef.current = null;
       stopLoop();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -1062,7 +1163,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
         container.removeChild(domElem);
       }
     };
-  }, [rotateToProject, handleHangBack]);
+  }, [rotateToProject, handleHangBack, openFullscreenPreview]);
 
   // Shared Texture Pool: build ONE CanvasTexture per unique (project, previewImageUrl)
   useEffect(() => {
@@ -1129,7 +1230,7 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
           </div>
           {hoveredProject && (
             <span className="rotunda-reticle-pill">
-              {selectedProject?.n === hoveredProject.n ? 'Step inside' : 'Pull out'}
+              Full preview
             </span>
           )}
         </div>
@@ -1214,9 +1315,19 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
                     <button
                       type="button"
                       className="rotunda-action-link"
+                      onClick={() => {
+                        const idx = selectedIndex ?? activeIndex;
+                        openFullscreenPreview(idx, 0);
+                      }}
+                    >
+                      Full preview →
+                    </button>
+                    <button
+                      type="button"
+                      className="rotunda-action-link is-muted"
                       onClick={() => onOpenProject(p)}
                     >
-                      Step inside →
+                      Open folder ↓
                     </button>
                     {selectedProject && (
                       <button
@@ -1244,6 +1355,177 @@ export const RotundaProjects: React.FC<RotundaProjectsProps> = ({
           </div>
         )}
       </div>
+
+      {/* Full-Screen Project Preview Overlay */}
+      {fullscreenIndex !== null &&
+        typeof document !== 'undefined' &&
+        projects[fullscreenIndex] &&
+        createPortal(
+          (() => {
+            const fsProject = projects[fullscreenIndex];
+            const fsAccent = resolveProjectAccent(fsProject);
+            const fsImages = getProjectImageUrls(fsProject);
+            const safeImgIdx =
+              fsImages.length > 0 ? fullscreenImageIndex % fsImages.length : 0;
+            const currentImg = fsImages[safeImgIdx];
+
+            return (
+              <div
+                className="rotunda-fs-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${fsProject.name} full-screen preview`}
+                onClick={closeFullscreenPreview}
+              >
+                <div
+                  className="rotunda-fs-shell"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Top Glass HUD */}
+                  <header className="rotunda-fs-topbar">
+                    <div className="rotunda-fs-title-group">
+                      <span className="rotunda-fs-index">
+                        <span
+                          className="rotunda-fs-dot"
+                          style={{
+                            backgroundColor: fsAccent,
+                            boxShadow: `0 0 10px ${fsAccent}`,
+                          }}
+                          aria-hidden="true"
+                        />
+                        {fsProject.n} / {formattedCount}
+                      </span>
+                      <div className="rotunda-fs-heading-wrap">
+                        <h3 className="rotunda-fs-title">{fsProject.name}</h3>
+                        {(fsProject.type || fsProject.badge) && (
+                          <span className="rotunda-fs-subtitle">
+                            {fsProject.type || fsProject.badge}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      ref={closeFullscreenBtnRef}
+                      type="button"
+                      className="rotunda-fs-close"
+                      onClick={closeFullscreenPreview}
+                      aria-label="Close full-screen preview"
+                    >
+                      <span className="rotunda-fs-esc" aria-hidden="true">
+                        ESC
+                      </span>
+                      <X size={18} aria-hidden="true" />
+                    </button>
+                  </header>
+
+                  {/* Center Full-Screen Preview Canvas */}
+                  <div className="rotunda-fs-stage">
+                    {currentImg ? (
+                      <img
+                        key={`${fsProject.n}-${safeImgIdx}`}
+                        src={currentImg}
+                        alt={`${fsProject.name} preview screen ${safeImgIdx + 1}`}
+                        className="rotunda-fs-image"
+                      />
+                    ) : (
+                      <div className="rotunda-fs-placeholder">
+                        <span style={{ color: fsAccent }}>// {fsProject.n}</span>
+                        <h4>{fsProject.name}</h4>
+                      </div>
+                    )}
+
+                    {fsImages.length > 1 && (
+                      <div
+                        className="rotunda-fs-slides"
+                        role="group"
+                        aria-label="Project preview screens"
+                      >
+                        {fsImages.map((src, idx) => (
+                          <button
+                            key={src}
+                            type="button"
+                            className={`rotunda-fs-slide-dot ${
+                              idx === safeImgIdx ? 'is-active' : ''
+                            }`}
+                            onClick={() => setFullscreenImageIndex(idx)}
+                            aria-label={`View screen ${idx + 1} of ${fsImages.length}`}
+                            aria-pressed={idx === safeImgIdx}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Glass HUD */}
+                  <footer className="rotunda-fs-bottombar">
+                    <div className="rotunda-fs-info">
+                      <p className="rotunda-fs-desc">{fsProject.description}</p>
+                      {Array.isArray(fsProject.tags) && fsProject.tags.length > 0 && (
+                        <div className="rotunda-fs-tags">
+                          {fsProject.tags.slice(0, 5).map((tag) => (
+                            <span key={tag} className="rotunda-fs-tag">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="rotunda-fs-controls">
+                      <div className="rotunda-fs-nav">
+                        <button
+                          type="button"
+                          className="rotunda-fs-btn"
+                          onClick={() => stepFullscreenProject(-1)}
+                          aria-label="Previous project"
+                        >
+                          <ChevronLeft size={16} aria-hidden="true" />
+                          <span>Prev</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="rotunda-fs-btn"
+                          onClick={() => stepFullscreenProject(1)}
+                          aria-label="Next project"
+                        >
+                          <span>Next</span>
+                          <ChevronRight size={16} aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="rotunda-fs-links">
+                        {fsProject.github && (
+                          <a
+                            href={fsProject.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rotunda-fs-btn"
+                          >
+                            <Github size={15} aria-hidden="true" />
+                            <span>GitHub</span>
+                          </a>
+                        )}
+                        {fsProject.url && (
+                          <a
+                            href={fsProject.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rotunda-fs-btn is-primary"
+                          >
+                            <span>Live Demo</span>
+                            <ExternalLink size={15} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </footer>
+                </div>
+              </div>
+            );
+          })(),
+          document.body
+        )}
     </div>
   );
 };
